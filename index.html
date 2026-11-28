@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b3d5c">
+<title>Vistorias TREIE</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<style>
+:root{--bg:#f4f6f8;--card:#fff;--tx:#14202b;--mut:#5d6b78;--ln:#d7dde3;--pri:#0b3d5c;--pri2:#e3eef6;
+--ok:#1e7d3c;--okb:#e2f3e7;--nc:#b3261e;--ncb:#fbe4e2;--na:#5d6b78;--nab:#eceff2;--warn:#8a5a00;--warnb:#fff2d6}
+@media (prefers-color-scheme:dark){:root{--bg:#0f161c;--card:#18222b;--tx:#e6edf3;--mut:#9aa8b5;--ln:#2a3742;--pri:#7cc0ea;--pri2:#1c3242;
+--ok:#6fd08f;--okb:#183526;--nc:#ff8a80;--ncb:#3b1d1b;--na:#9aa8b5;--nab:#232f38;--warn:#ffcf70;--warnb:#3a2e12}}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{position:sticky;top:0;z-index:5;background:var(--pri);color:#fff;padding:10px 12px calc(6px) 12px}
+header h1{font-size:17px;margin:0;font-weight:600;display:flex;gap:8px;align-items:center}
+header small{opacity:.85;font-size:13px}
+header .back{background:none;border:0;color:#fff;font-size:22px;padding:0 6px 0 0}
+@media (prefers-color-scheme:dark){header{background:#0b3d5c}}
+nav.tabs{position:sticky;top:52px;z-index:4;display:flex;overflow-x:auto;gap:6px;padding:8px 10px;background:var(--bg);border-bottom:1px solid var(--ln);scrollbar-width:none}
+nav.tabs button{flex:0 0 auto;border:1px solid var(--ln);background:var(--card);color:var(--tx);border-radius:18px;padding:7px 13px;font-size:14px}
+nav.tabs button.on{background:var(--pri);color:#fff;border-color:var(--pri)}
+@media (prefers-color-scheme:dark){nav.tabs button.on{color:#0f161c}}
+nav.tabs .b{display:inline-block;min-width:18px;margin-left:4px;font-size:11px;border-radius:9px;padding:0 5px;background:var(--ncb);color:var(--nc)}
+main{padding:10px 10px 120px;max-width:760px;margin:0 auto}
+.card{background:var(--card);border:1px solid var(--ln);border-radius:12px;padding:12px;margin:0 0 12px}
+.card h2{font-size:16px;margin:0 0 8px;color:var(--pri)}
+.card h3{font-size:14px;margin:14px 0 6px;color:var(--mut);text-transform:uppercase;letter-spacing:.03em}
+label.f{display:block;margin:0 0 10px}
+label.f>span{display:block;font-size:13px;color:var(--mut);margin-bottom:3px}
+input,select,textarea{width:100%;font:inherit;color:var(--tx);background:var(--bg);border:1px solid var(--ln);border-radius:8px;padding:10px}
+textarea{min-height:76px;resize:vertical}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.ant{font-size:12px;color:var(--mut);margin-top:2px}
+.ant.w{color:var(--warn);font-weight:600}
+.seg{display:flex;gap:6px}
+.seg button{flex:1;border:1px solid var(--ln);background:var(--card);color:var(--tx);border-radius:8px;padding:11px 4px;font-size:15px;font-weight:600}
+.seg button.on.C,.seg button.on.ok,.seg button.on.sim{background:var(--okb);color:var(--ok);border-color:var(--ok)}
+.seg button.on.NC,.seg button.on.nok,.seg button.on.nao{background:var(--ncb);color:var(--nc);border-color:var(--nc)}
+.seg button.on.NA,.seg button.on.ns{background:var(--nab);color:var(--na);border-color:var(--na)}
+.seg button.on.u{background:var(--ncb);color:var(--nc);border-color:var(--nc)}
+.seg button.on.n{background:var(--warnb);color:var(--warn);border-color:var(--warn)}
+.seg button.on.o{background:var(--pri2);color:var(--pri);border-color:var(--pri)}
+.vi{border-top:1px solid var(--ln);padding:10px 0}
+.vi:first-of-type{border-top:0}
+.vi .t{display:flex;gap:8px;margin-bottom:7px}
+.vi .t b{flex:0 0 38px;color:var(--pri)}
+.vi .t span{font-size:14px}
+.vi .sub{margin-top:8px;padding:8px;border-radius:8px;background:var(--ncb)}
+.pill{display:inline-block;font-size:11px;border-radius:9px;padding:1px 7px;background:var(--nab);color:var(--mut);margin-left:4px;white-space:nowrap}
+.btn{display:block;width:100%;border:0;border-radius:10px;padding:14px;font:inherit;font-weight:600;background:var(--pri);color:#fff;margin:8px 0}
+@media (prefers-color-scheme:dark){.btn{color:#0f161c}}
+.btn.sec{background:var(--card);color:var(--pri);border:1px solid var(--pri)}
+.btn.sm{display:inline-block;width:auto;padding:8px 12px;font-size:14px;margin:4px 4px 0 0}
+.list .it{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px;border:1px solid var(--ln);border-radius:10px;background:var(--card);margin-bottom:8px}
+.list .it div{min-width:0}
+.list .it b{display:block}
+.list .it small{color:var(--mut)}
+.al{border-radius:8px;padding:9px 10px;margin:6px 0;font-size:14px}
+.al.w{background:var(--warnb);color:var(--warn)}
+.al.e{background:var(--ncb);color:var(--nc)}
+.al.i{background:var(--pri2);color:var(--pri)}
+.fotos{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:6px}
+.fotos figure{margin:0;position:relative}
+.fotos img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px;display:block}
+.fotos figcaption{font-size:11px;color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fotos .n{position:absolute;top:4px;left:4px;background:rgba(0,0,0,.6);color:#fff;font-size:11px;border-radius:6px;padding:0 5px}
+table.loc{width:100%;border-collapse:collapse;font-size:14px}
+.locc{border:1px solid var(--ln);border-radius:10px;padding:8px;margin-bottom:8px}
+.locc .hd{display:flex;gap:6px;align-items:center;margin-bottom:6px}
+.locc .hd input{flex:1}
+.x{border:0;background:none;color:var(--nc);font-size:20px;padding:4px 8px}
+footer.bar{position:fixed;bottom:0;left:0;right:0;display:flex;gap:8px;padding:8px 10px calc(8px + env(safe-area-inset-bottom));background:var(--card);border-top:1px solid var(--ln);z-index:6}
+footer.bar button{flex:1;border:1px solid var(--ln);background:var(--card);color:var(--tx);border-radius:10px;padding:12px 6px;font-size:15px}
+footer.bar button.p{background:var(--pri);color:#fff;border-color:var(--pri)}
+@media (prefers-color-scheme:dark){footer.bar button.p{color:#0f161c}}
+.toast{position:fixed;left:50%;bottom:80px;transform:translateX(-50%);background:#14202b;color:#fff;padding:10px 14px;border-radius:10px;font-size:14px;z-index:9;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90%}
+.toast.on{opacity:.95}
+.muted{color:var(--mut);font-size:13px}
+.hide{display:none!important}
+dialog{border:0;border-radius:14px;padding:0;width:min(560px,94vw);background:var(--card);color:var(--tx)}
+dialog::backdrop{background:rgba(0,0,0,.5)}
+dialog .in{padding:14px}
+dialog img{width:100%;border-radius:10px}
+</style>
+</head>
+<body>
+<header><h1><button class="back hide" id="voltar" aria-label="Voltar">‹</button><span id="titulo">Vistorias TREIE</span></h1><small id="subt"></small></header>
+<nav class="tabs hide" id="tabs"></nav>
+<main id="main"></main>
+<footer class="bar hide" id="bar"><button id="bAnt">‹ Anterior</button><button id="bFoto">📷 Foto</button><button class="p" id="bSeg">Seguinte ›</button></footer>
+<input type="file" id="fFoto" accept="image/*" capture="environment" class="hide">
+<input type="file" id="fGal" accept="image/*" multiple class="hide">
+<input type="file" id="fPac" accept=".json,application/json" class="hide">
+<input type="file" id="fImp" accept=".zip,application/zip" class="hide">
+<dialog id="dlg"><div class="in" id="dlgIn"></div></dialog>
+<div class="toast" id="toast"></div>
+<script>
+"use strict";
+const APP_VERSAO = "1.0.0";
+// ------------------------------------------------------------ verificações do modelo DGEG.DSEE.Mod_Relatorio_v2024
+const VERIF = [
+ ["6.1","Nível de óleo nos transformadores e disjuntores AT/MT","pt"],
+ ["6.2","Estado dos contactos dos disjuntores e câmaras de corte dos interruptores","pt"],
+ ["6.3","Estado de conservação dos elétrodos e condutores de terra",""],
+ ["6.4","Acessórios no PST (luvas, tapete, mapa de primeiros socorros, lanterna) e dispositivos de manobra","pt"],
+ ["6.5","Carga do transformador e temperatura do óleo nos períodos de maior carga","pt"],
+ ["6.6","Funcionamento dos dispositivos de corte e alarme","pt"],
+ ["6.7","Condições de arranque das fontes de alimentação das instalações de emergência","gg"],
+ ["6.8","Estado das baterias (eletrólito)","gg"],
+ ["6.9","Funcionamento dos blocos autónomos",""],
+ ["6.10","Instruções de primeiros socorros","pt"],
+ ["6.11","Estado dos encravamentos","pt"],
+ ["6.12","Esquemas, avisos e informações análogas","pt"],
+ ["6.13","Continuidade dos condutores de proteção e das ligações equipotenciais",""],
+ ["6.14","Funcionamento dos aparelhos de proteção contra sobreintensidades",""],
+ ["6.15","Identificação dos condutores de neutro e de proteção",""],
+ ["6.16","Ligações dos condutores (apertos)",""],
+ ["6.17","Eficácia das proteções contra contactos diretos e indiretos",""],
+ ["6.18","Estado do isolamento dos condutores e dos cabos",""],
+ ["6.19","Estado dos aparelhos de corte e de comando",""],
+ ["6.20","Estado dos aparelhos de utilização",""],
+ ["6.21","Queda de tensão",""],
+ ["6.22","Estado da iluminação de segurança",""],
+ ["6.23","Estado da alimentação da instalação de segurança",""]];
+const CLASSES = {u:"Urgente",n:"Normal (6 meses)",o:"Melhoria"};
+const FACTOS = "O acesso ao posto de transformação deve ser limitado a técnicos com qualificação BA4 e BA5 de acordo com as RTIEBT.";
+const MODIF = "O técnico responsável pela exploração deverá ser consultado relativamente a modificações e ampliações que se pretendam executar nas instalações e a trabalhos que envolvam manobras no posto de transformação; os acidentes que ocorram por ação da energia elétrica deverão ser comunicados.";
+
+// ------------------------------------------------------------ IndexedDB
+let DB;
+function idb(){return new Promise((res,rej)=>{const r=indexedDB.open("treie-vistorias",1);
+ r.onupgradeneeded=()=>{const d=r.result;d.createObjectStore("kv");d.createObjectStore("vist",{keyPath:"uid"});d.createObjectStore("fotos")};
+ r.onsuccess=()=>{DB=r.result;res()};r.onerror=()=>rej(r.error)})}
+function tx(store,mode,fn){return new Promise((res,rej)=>{const t=DB.transaction(store,mode);const s=t.objectStore(store);const out=fn(s);
+ t.oncomplete=()=>res(out instanceof IDBRequest?out.result:out);t.onerror=()=>rej(t.error)})}
+const kvGet=k=>tx("kv","readonly",s=>s.get(k));
+const kvSet=(k,v)=>tx("kv","readwrite",s=>s.put(v,k));
+const vGet=u=>tx("vist","readonly",s=>s.get(u));
+const vAll=()=>tx("vist","readonly",s=>s.getAll());
+const vPut=v=>tx("vist","readwrite",s=>s.put(v));
+const vDel=u=>tx("vist","readwrite",s=>s.delete(u));
+const fGet=k=>tx("fotos","readonly",s=>s.get(k));
+const fPut=(k,b)=>tx("fotos","readwrite",s=>s.put(b,k));
+const fDel=k=>tx("fotos","readwrite",s=>s.delete(k));
+
+// ------------------------------------------------------------ utilitários
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const num=v=>{if(v===null||v===undefined||v==="")return null;const n=parseFloat(String(v).replace(",","."));return isNaN(n)?null:n};
+const fmt=v=>v===null||v===undefined||v===""?"":String(v).replace(".",",");
+const hoje=()=>new Date().toISOString().slice(0,10);
+const dPT=iso=>iso?iso.split("-").reverse().join("/"):"";
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+function toast(t){const e=$("#toast");e.textContent=t;e.classList.add("on");clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove("on"),2200)}
+const SPL=p=>p.split(/(?<=\D)\.|\.(?=\D)/);
+function get(o,path){return SPL(path).reduce((a,k)=>a==null?undefined:a[k],o)}
+function set(o,path,val){const ks=SPL(path);let a=o;ks.slice(0,-1).forEach(k=>{if(a[k]==null||typeof a[k]!=="object")a[k]={};a=a[k]});a[ks.at(-1)]=val}
+
+let PAC=null, V=null, INST=null, TAB=0, TABS=[];
+let saveT=null;
+function guardar(){clearTimeout(saveT);saveT=setTimeout(async()=>{V.alterado=new Date().toISOString();await vPut(V);atualizaBadges()},350)}
+
+// ------------------------------------------------------------ arranque
+async function init(){
+ await idb();
+ if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();
+ PAC=await kvGet("pacote")||null;
+ if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+ $("#voltar").onclick=()=>inicio();
+ $("#fPac").onchange=importarPacote;
+ $("#fImp").onchange=importarVistoria;
+ $("#fFoto").onchange=e=>adicionarFotos(e.target.files);
+ $("#fGal").onchange=e=>adicionarFotos(e.target.files);
+ $("#bAnt").onclick=()=>irTab(TAB-1);
+ $("#bSeg").onclick=()=>irTab(TAB+1);
+ $("#bFoto").onclick=()=>tirarFoto(TABS[TAB]?.ref||"");
+ inicio();
+}
+
+// ------------------------------------------------------------ ecrã inicial
+async function inicio(){
+ V=null;INST=null;
+ $("#tabs").classList.add("hide");$("#bar").classList.add("hide");$("#voltar").classList.add("hide");
+ $("#titulo").textContent="Vistorias TREIE";
+ $("#subt").textContent=PAC?`Pacote de ${dPT(PAC.gerado)} · ${PAC.instalacoes.length} instalações`:"Sem pacote de instalações";
+ const lst=(await vAll()).sort((a,b)=>(b.alterado||"").localeCompare(a.alterado||""));
+ let h="";
+ if(!PAC)h+=`<div class="card"><h2>Primeiro passo</h2><p>Importa o pacote de instalações (<b>pacote_vistorias.json</b>, na pasta <i>11 - Modelos\\31 - Vistorias</i> do OneDrive). Fica guardado só neste telemóvel.</p></div>`;
+ h+=`<button class="btn" id="bNova" ${PAC?"":"disabled"}>+ Nova vistoria</button>`;
+ if(lst.length){h+=`<div class="card"><h2>Neste telemóvel</h2><div class="list">`+lst.map(v=>`<div class="it"><div data-abrir="${v.uid}"><b>${esc(v.nome_curto)}</b><small>${dPT(v.data)} · ${esc(v.tipo)} · ${v.exportado?"exportada "+dPT(v.exportado.slice(0,10)):"por exportar"}</small></div><button class="x" data-apagar="${v.uid}" aria-label="Apagar">🗑</button></div>`).join("")+`</div></div>`}
+ h+=`<div class="card"><h2>Ferramentas</h2><button class="btn sec" id="bPac">${PAC?"Atualizar":"Importar"} pacote de instalações</button><button class="btn sec" id="bImp">Abrir vistoria exportada (.zip)</button><p class="muted">Versão ${APP_VERSAO}. Funciona sem rede: os dados ficam no telemóvel até exportares.</p></div>`;
+ $("#main").innerHTML=h;
+ $("#bPac").onclick=()=>$("#fPac").click();
+ $("#bImp").onclick=()=>$("#fImp").click();
+ if(PAC)$("#bNova").onclick=novaVistoria;
+ document.querySelectorAll("[data-abrir]").forEach(e=>e.onclick=()=>abrir(e.dataset.abrir));
+ document.querySelectorAll("[data-apagar]").forEach(e=>e.onclick=async()=>{const v=await vGet(e.dataset.apagar);
+  if(!confirm(`Apagar a vistoria de ${v.nome_curto} (${dPT(v.data)}) deste telemóvel?${v.exportado?"":"\n\nAinda NÃO foi exportada."}`))return;
+  for(const f of v.fotos||[])await fDel(f.id);await vDel(v.uid);inicio()});
+}
+
+async function importarPacote(e){
+ const f=e.target.files[0];if(!f)return;
+ try{const p=JSON.parse(await f.text());if(!p.instalacoes)throw new Error("formato");await kvSet("pacote",p);PAC=p;toast("Pacote importado");inicio()}
+ catch(err){alert("Este ficheiro não é um pacote de instalações válido.")}
+ e.target.value="";
+}
+
+function novaVistoria(){
+ const mes=new Date().getMonth()+1, tipo=(mes>=11||mes<=4)?"inverno":"verão";
+ $("#main").innerHTML=`<div class="card"><h2>Nova vistoria</h2>
+ <label class="f"><span>Instalação</span><select id="nInst">${PAC.instalacoes.map(i=>`<option value="${i.id}">${esc(i.nome_curto)}</option>`).join("")}</select></label>
+ <div class="row"><label class="f"><span>Data</span><input type="date" id="nData" value="${hoje()}"></label>
+ <label class="f"><span>Tipo</span><select id="nTipo"><option ${tipo==="inverno"?"selected":""}>inverno</option><option ${tipo==="verão"?"selected":""}>verão</option><option>extraordinária</option></select></label></div>
+ <div id="nInfo" class="muted"></div>
+ <button class="btn" id="nOk">Começar</button><button class="btn sec" id="nCancel">Cancelar</button></div>`;
+ $("#voltar").classList.remove("hide");
+ const info=()=>{const i=PAC.instalacoes.find(x=>x.id===$("#nInst").value);
+  $("#nInfo").innerHTML=`${esc(i.morada||"")}<br>${i.pts.length} PT · ${i.ggs.length} GG · ${i.anterior?"vistoria anterior "+dPT(i.anterior.data):"sem vistoria anterior no pacote"}`};
+ $("#nInst").onchange=info;info();
+ $("#nCancel").onclick=inicio;
+ $("#nOk").onclick=async()=>{
+  const i=PAC.instalacoes.find(x=>x.id===$("#nInst").value);
+  const v={uid:uid(),versao:1,app:APP_VERSAO,inst_id:i.id,nome_curto:i.nome_curto,data:$("#nData").value,tipo:$("#nTipo").value,
+   inicio:new Date().toTimeString().slice(0,5),fim:"",acompanhante:"",tecnico:PAC.tecnico||null,inst:JSON.parse(JSON.stringify(i)),
+   pts:{},ggs:{},bt:{regime:i.bt?.regime||"TT",locais:(i.bt?.locais||[]).map(l=>({nome:l.nome,idn:l.idn}))},
+   monitores:(i.anterior?.monitores||[]).map(m=>({nome:m.nome,valor:""})),
+   verif:{},achados:[],fotos:[],outros:{ensaios:"",factos:i.anterior?.outros?.factos||(i.pts.length?FACTOS:""),outras_inst:"",modificacoes:i.anterior?.outros?.modificacoes||MODIF},
+   criado:new Date().toISOString()};
+  (i.na_sugeridos||[]).forEach(c=>v.verif[c]={e:"NA",auto:true});
+  await vPut(v);abrir(v.uid)};
+}
+
+// ------------------------------------------------------------ vistoria
+async function abrir(u){
+ V=await vGet(u);INST=V.inst;
+ TABS=[{id:"geral",nome:"Geral"}];
+ INST.pts.forEach(p=>TABS.push({id:"pt:"+p.id,nome:p.nome||p.id,ref:p.id}));
+ INST.ggs.forEach(g=>TABS.push({id:"gg:"+g.id,nome:"GG "+(g.nome||g.id),ref:g.id}));
+ TABS.push({id:"bt",nome:"Utilização BT",ref:"BT"},{id:"dgeg",nome:"Verificações"},{id:"ach",nome:"Medidas"},{id:"fotos",nome:"Fotos"},{id:"fecho",nome:"Fecho"});
+ $("#tabs").classList.remove("hide");$("#bar").classList.remove("hide");$("#voltar").classList.remove("hide");
+ $("#titulo").textContent=V.nome_curto;$("#subt").textContent=`Vistoria de ${V.tipo} · ${dPT(V.data)}`;
+ const t=$("#tabs");t.innerHTML=TABS.map((x,k)=>`<button data-k="${k}">${esc(x.nome)}<span class="b hide"></span></button>`).join("");
+ t.querySelectorAll("button").forEach(b=>b.onclick=()=>irTab(+b.dataset.k));
+ irTab(0);
+}
+function reTab(){const y=window.scrollY;irTab(TAB,true);window.scrollTo(0,y)}
+function irTab(k,manter=false){
+ if(k<0||k>=TABS.length)return;TAB=k;
+ document.querySelectorAll("#tabs button").forEach((b,j)=>b.classList.toggle("on",j===k));
+ const b=document.querySelectorAll("#tabs button")[k];!manter&&b&&b.scrollIntoView({inline:"center",block:"nearest",behavior:"smooth"});
+ const id=TABS[k].id;
+ const r={geral:rGeral,bt:rBT,dgeg:rDGEG,ach:rAchados,fotos:rFotos,fecho:rFecho};
+ if(id.startsWith("pt:"))rPT(id.slice(3));else if(id.startsWith("gg:"))rGG(id.slice(3));else r[id]();
+ $("#bAnt").disabled=k===0;$("#bSeg").textContent=k===TABS.length-1?"✓":"Seguinte ›";
+ if(!manter)window.scrollTo(0,0);atualizaBadges();
+}
+
+// campos ligados ao objeto V (data-p="caminho"); data-n = número
+function ligar(root){
+ root.querySelectorAll("[data-p]").forEach(el=>{
+  const p=el.dataset.p;const val=get(V,p);
+  if(el.type==="checkbox")el.checked=!!val;else if(val!==undefined&&val!==null)el.value=el.dataset.n!==undefined?fmt(val):val;
+  el.addEventListener("input",()=>{let v=el.type==="checkbox"?el.checked:el.value;if(el.dataset.n!==undefined)v=num(v);set(V,p,v);guardar();
+   if(el.dataset.live!==undefined)vivos()});
+ });
+ root.querySelectorAll(".seg[data-p]").forEach(()=>{});
+ root.querySelectorAll("[data-seg]").forEach(seg=>{
+  const p=seg.dataset.seg;const pinta=()=>seg.querySelectorAll("button").forEach(b=>b.classList.toggle("on",get(V,p)===b.dataset.v));
+  pinta();
+  seg.querySelectorAll("button").forEach(b=>b.onclick=()=>{set(V,p,get(V,p)===b.dataset.v?"":b.dataset.v);pinta();guardar();
+   if(seg.dataset.re!==undefined)reTab();else vivos()});
+ });
+}
+function campo(lab,p,{n=true,un="",ant=null,ph="",live=true}={}){
+ return `<label class="f"><span>${lab}${un?` (${un})`:""}</span><input ${n?'inputmode="decimal" data-n':""} data-p="${p}" placeholder="${esc(ph)}" ${live?"data-live":""}>${ant!==null&&ant!==undefined&&ant!==""?`<div class="ant" data-ant="${p}">Anterior: ${fmt(ant)}${un?" "+un:""}</div>`:`<div class="ant" data-ant="${p}"></div>`}</label>`;
+}
+function seg(p,ops,re=false){return `<div class="seg" data-seg="${p}" ${re?"data-re":""}>${ops.map(([v,t])=>`<button type="button" class="${v}" data-v="${v}">${t}</button>`).join("")}</div>`}
+function texto(lab,p,ph=""){return `<label class="f"><span>${lab}</span><textarea data-p="${p}" placeholder="${esc(ph)}"></textarea></label>`}
+function fotosDe(ref){const fs=V.fotos.filter(f=>f.ref===ref);if(!fs.length)return "";
+ return `<div class="fotos">${fs.map(f=>`<figure data-foto="${f.id}"><img data-img="${f.id}" alt=""><span class="n">${V.fotos.indexOf(f)+1}</span><figcaption>${esc(f.legenda||"sem legenda")}</figcaption></figure>`).join("")}</div>`}
+async function carregaImgs(root){for(const im of root.querySelectorAll("[data-img]")){const b=await fGet(im.dataset.img);if(b)im.src=URL.createObjectURL(b)}
+ root.querySelectorAll("[data-foto]").forEach(f=>f.onclick=()=>editarFoto(f.dataset.foto))}
+function botFoto(ref,txt="📷 Fotografia"){return `<button type="button" class="btn sm sec" data-tirar="${ref}">${txt}</button>`}
+function render(h){const m=$("#main");m.innerHTML=h;ligar(m);m.querySelectorAll("[data-tirar]").forEach(b=>b.onclick=()=>tirarFoto(b.dataset.tirar));carregaImgs(m);vivos()}
+
+function rGeral(){
+ const a=INST.anterior;
+ render(`<div class="card"><h2>${esc(INST.identificacao||INST.nome_curto)}</h2>
+ <div class="muted">${esc(INST.morada||"")}<br>${esc(INST.entidade||"")}${INST.contacto?"<br>Contacto: "+esc(INST.contacto)+(INST.tel?" · "+esc(INST.tel):""):""}</div>
+ <h3>Vistoria</h3>
+ <div class="row"><label class="f"><span>Data</span><input type="date" data-p="data"></label>
+ <label class="f"><span>Tipo</span><select data-p="tipo"><option>inverno</option><option>verão</option><option>extraordinária</option></select></label></div>
+ <div class="row"><label class="f"><span>Início</span><input type="time" data-p="inicio"></label><label class="f"><span>Fim</span><input type="time" data-p="fim"></label></div>
+ <label class="f"><span>Acompanhado por</span><input data-p="acompanhante" placeholder="nome e função"></label>
+ ${a?`<div class="al i">Vistoria anterior: ${a.tipo||""} de ${dPT(a.data)}${a.achados?.filter(x=>x.classe!=="u"||!/Não foram detetadas/.test(x.texto)).length?`<br><b>Medidas pendentes da vistoria anterior:</b><br>`+a.achados.filter(x=>!/^Não foram detetadas/.test(x.texto)).map(x=>`• ${esc(CLASSES[x.classe]||"")}: ${esc(x.texto)}`).join("<br>"):""}</div>`:""}
+ ${texto("Reparações do relatório anterior","rep_anterior","o que foi (ou não) resolvido desde a vistoria anterior")}
+ </div>`);
+}
+
+function rPT(id){
+ const p=INST.pts.find(x=>x.id===id), a=INST.anterior?.pts?.[id]||{}, b=`pts.${id}`;
+ if(!V.pts[id])V.pts[id]={};
+ render(`<div class="card"><h2>${esc(p.nome)} — ${fmt(p.kva)} kVA ${esc(p.tensao||"")} kV</h2>
+ <div class="muted">${esc(p.isolamento||"isolamento ?")} · terra única: ${p.terra_unica?"sim":"não"}</div>
+ <h3>Terras</h3>
+ ${p.terra_unica?campo("Terra única",b+".t_unica",{un:"Ω",ant:a.t_unica}):""}
+ <div class="row">${campo("Terra de proteção",b+".t_prot",{un:"Ω",ant:a.t_prot})}${campo("Terra de serviço",b+".t_serv",{un:"Ω",ant:a.t_serv})}</div>
+ <h3>Medições</h3>
+ <div class="row">${campo("Isolamento",b+".isol",{n:false,un:"MΩ",ant:a.isol,ph:"> 0,5"})}${campo("Fator de potência",b+".fp",{ant:a.fp})}</div>
+ <div class="row">${campo("Temperatura máxima",b+".temp_max",{un:"°C",ant:a.temp_max})}${campo("Carga máxima",b+".carga",{un:"%"})}</div>
+ ${/seco/i.test(p.isolamento||"")?"":campo("Acidez e rigidez do óleo",b+".acidez",{n:false,ph:"ex.: 0,05 mg KOH/g (60 kV)"})}
+ <div class="ant" id="sint-${id}"></div>
+ ${texto("Observações",b+".obs")}
+ ${botFoto(id)}${fotosDe(id)}</div>`);
+}
+
+function rGG(id){
+ const g=INST.ggs.find(x=>x.id===id), a=INST.anterior?.ggs?.[id]||{}, b=`ggs.${id}`, un=g.unid_comb==="l"?"l":"%";
+ if(!V.ggs[id])V.ggs[id]={antes:{},depois:{}};
+ const ad=a.depois||{}, aa=a.antes||{};
+ render(`<div class="card"><h2>Grupo gerador ${esc(g.nome)} — ${fmt(g.kva)} kVA</h2>
+ <div class="muted">${esc(g.tipo||"")} · ${esc(g.construcao||"")} · ${esc(g.combustivel||"")}</div>
+ <h3>Antes do ensaio</h3>
+ <div class="row">${campo("Horas de funcionamento",b+".antes.horas",{un:"h",ant:ad.horas??aa.horas})}${campo("Nível de combustível",b+".antes.comb",{un,ant:ad.comb??aa.comb})}</div>
+ <div class="row">${campo("Tensão da bateria",b+".antes.bat",{un:"V",ant:ad.bat??aa.bat})}${campo("N.º de arranques",b+".antes.arranques",{ant:ad.arranques??aa.arranques})}</div>
+ ${campo("Temperatura do líquido de refrigeração",b+".antes.temp",{un:"°C",ant:aa.temp})}
+ <h3>Ensaio</h3>
+ <label class="f"><span>Arranque e funcionamento</span>${seg(b+".arranque",[["ok","OK"],["nok","NOK"]])}</label>
+ <label class="f"><span>Ensaio em carga</span>${seg(b+".carga",[["sim","Sim"],["nao","Não"]],true)}</label>
+ ${get(V,b+".carga")==="sim"?`<div class="row">${campo("Potência",b+".pot_kw",{un:"kW"})}${campo("Corrente",b+".corrente",{un:"A"})}</div>`:""}
+ <h3>Depois do ensaio</h3>
+ <div class="row">${campo("Horas de funcionamento",b+".depois.horas",{un:"h"})}${campo("Nível de combustível",b+".depois.comb",{un})}</div>
+ <div class="row">${campo("Tensão da bateria",b+".depois.bat",{un:"V"})}${campo("Temperatura",b+".depois.temp",{un:"°C"})}</div>
+ <h3>Manutenção e combustível</h3>
+ <label class="f"><span>Evidências de manutenção</span>${seg(b+".manut",[["ok","OK"],["nok","NOK"],["ns","Sem info"]])}</label>
+ <div class="row"><label class="f"><span>Última manutenção</span><input type="date" data-p="${b}.manut_data"></label><label class="f"><span>Empresa</span><input data-p="${b}.manut_empresa"></label></div>
+ <label class="f"><span>Abastecimento desde a última vistoria</span>${seg(b+".abast",[["sim","Sim"],["nao","Não"],["ns","Não sei"]],true)}</label>
+ ${get(V,b+".abast")==="sim"?campo("Quantidade abastecida",b+".abast_l",{un:"l"}):""}
+ <h3>Terras</h3>
+ ${g.terra_unica?campo("Terra única",b+".t_unica",{un:"Ω",ant:a.t_unica}):""}
+ <div class="row">${campo("Terra de proteção",b+".t_prot",{un:"Ω",ant:a.t_prot})}${campo("Terra de serviço",b+".t_serv",{un:"Ω",ant:a.t_serv})}</div>
+ <div id="sint-${id}"></div>
+ ${texto("Observações",b+".obs")}
+ ${botFoto(id)}${fotosDe(id)}</div>`);
+}
+
+function rBT(){
+ const a=INST.anterior?.bt||{}, aloc={};(a.locais||[]).forEach(l=>aloc[l.nome]=l);
+ const L=V.bt.locais;
+ render(`<div class="card"><h2>Instalação de utilização</h2>
+ <div class="row"><label class="f"><span>Regime de terras</span><select data-p="bt.regime"><option>TT</option><option>TN-S</option><option>TN-C-S</option><option>IT</option></select></label>
+ ${campo("Terra de proteção",'bt.t_prot',{un:"Ω",ant:a.t_prot})}</div>
+ <div class="row">${campo("Isolamento",'bt.isol',{n:false,un:"MΩ",ph:"> 0,5"})}${campo("Tensão de ensaio",'bt.isol_v',{un:"V",ph:"500"})}</div>
+ ${V.monitores.length?`<h3>Monitores de isolamento</h3>`+V.monitores.map((m,k)=>campo(esc(m.nome),`monitores.${k}.valor`,{n:false,ant:(INST.anterior?.monitores||[])[k]?.valor,ph:"ex.: 67 kΩ"})).join(""):""}
+ <h3>Diferenciais e terras por local</h3>
+ <div id="locs">${L.map((l,k)=>{const p=aloc[l.nome]||{};return `<div class="locc"><div class="hd"><input data-p="bt.locais.${k}.nome" placeholder="Local"><button class="x" data-rmloc="${k}">✕</button></div>
+  <div class="row3">${campo("IΔn",`bt.locais.${k}.idn`,{un:"mA",ant:p.idn})}${campo("IΔ",`bt.locais.${k}.id`,{un:"mA",ant:p.id})}${campo("Tc",`bt.locais.${k}.tc`,{un:"V",ant:p.tc})}</div>
+  <div class="row3">${campo("TF-T",`bt.locais.${k}.tft`,{un:"V",ant:p.tft})}${campo("RTP",`bt.locais.${k}.rtp`,{un:"Ω",ant:p.rtp})}${campo("RMD",`bt.locais.${k}.rmd`,{un:"Ω",ant:p.rmd})}</div>
+  <div id="sint-loc-${k}"></div></div>`}).join("")}</div>
+ <button class="btn sec" id="addLoc">+ Local</button>
+ ${texto("Outros ensaios e medições","outros.ensaios","ex.: corte de energia para ensaio da iluminação de segurança e do arranque do grupo")}
+ ${botFoto("BT")}${fotosDe("BT")}</div>`);
+ $("#addLoc").onclick=()=>{V.bt.locais.push({nome:"",idn:null});guardar();reTab()};
+ document.querySelectorAll("[data-rmloc]").forEach(b=>b.onclick=()=>{if(!confirm("Retirar este local?"))return;V.bt.locais.splice(+b.dataset.rmloc,1);guardar();irTab(TAB)});
+}
+
+function rDGEG(){
+ const av=INST.anterior?.verif||{};
+ const sug=sugestoes();
+ render(`<div class="card"><h2>Verificações (modelo DGEG)</h2>
+ <div class="muted">C conforme · NC não conforme · NA não aplicável. Os NA sugeridos vêm do tipo de instalação; confirma-os.</div>
+ <div class="seg" style="margin:10px 0"><button type="button" id="todasC">Restantes = C</button></div>
+ ${VERIF.map(([c,t])=>{const s=V.verif[c]||{};return `<div class="vi"><div class="t"><b>${c}</b><span>${esc(t)}${av[c]?`<span class="pill">antes ${av[c].e||av[c]}</span>`:""}${s.auto&&s.e==="NA"?`<span class="pill">sugerido</span>`:""}</span></div>
+  ${seg(`verif.${c}.e`,[["C","C"],["NC","NC"],["NA","NA"]],true)}
+  ${sug[c]?`<div class="al w">${esc(sug[c])}</div>`:""}
+  ${s.e==="NC"?`<div class="sub">${seg(`verif.${c}.classe`,[["u","Urgente"],["n","Normal"],["o","Melhoria"]])}
+   <label class="f" style="margin-top:8px"><span>O que foi detetado</span><textarea data-p="verif.${c}.nota"></textarea></label>
+   <label class="f"><span>Medida a implementar</span><textarea data-p="verif.${c}.medida"></textarea></label>
+   ${botFoto(c)}${fotosDe(c)}</div>`:""}</div>`}).join("")}</div>`);
+ $("#todasC").onclick=()=>{VERIF.forEach(([c])=>{if(!V.verif[c]?.e)V.verif[c]={...(V.verif[c]||{}),e:"C"}});guardar();reTab()};
+}
+
+function rAchados(){
+ const nc=VERIF.filter(([c])=>V.verif[c]?.e==="NC");
+ render(`<div class="card"><h2>Medidas a implementar</h2>
+ ${nc.length?`<h3>Das verificações (editar no separador Verificações)</h3>`+nc.map(([c,t])=>{const s=V.verif[c];return `<div class="al ${s.classe==="u"?"e":"w"}"><b>${c} · ${CLASSES[s.classe]||"sem classe"}</b><br>${esc(s.medida||s.nota||t)}</div>`}).join(""):""}
+ <h3>Outras</h3>
+ ${V.achados.map((x,k)=>`<div class="locc">${seg(`achados.${k}.classe`,[["u","Urgente"],["n","Normal"],["o","Melhoria"]])}
+   <label class="f" style="margin-top:8px"><span>Descrição e medida</span><textarea data-p="achados.${k}.texto"></textarea></label>
+   ${botFoto("A"+x.id)}<button class="btn sm sec" data-rmach="${k}">Retirar</button>${fotosDe("A"+x.id)}</div>`).join("")}
+ <button class="btn sec" id="addAch">+ Medida</button>
+ <div id="sintAll"></div></div>`);
+ $("#addAch").onclick=()=>{V.achados.push({id:uid(),classe:"n",texto:""});guardar();reTab()};
+ document.querySelectorAll("[data-rmach]").forEach(b=>b.onclick=()=>{if(!confirm("Retirar esta medida?"))return;V.achados.splice(+b.dataset.rmach,1);guardar();irTab(TAB)});
+}
+
+function rFotos(){
+ render(`<div class="card"><h2>Fotografias (${V.fotos.length})</h2>
+ <div class="muted">Toca numa fotografia para a legenda ou para a retirar. A numeração é a do relatório.</div>
+ ${botFoto("","📷 Câmara")}<button class="btn sm sec" id="gal">🖼 Galeria</button>
+ <div class="fotos">${V.fotos.map((f,k)=>`<figure data-foto="${f.id}"><img data-img="${f.id}" alt=""><span class="n">${k+1}</span><figcaption>${esc(refNome(f.ref))} · ${esc(f.legenda||"sem legenda")}</figcaption></figure>`).join("")}</div></div>`);
+ $("#gal").onclick=()=>{$("#fGal").dataset.ref="";$("#fGal").click()};
+}
+
+function rFecho(){
+ const S=sintomas(), falta=VERIF.filter(([c])=>!V.verif[c]?.e).map(([c])=>c), nc=VERIF.filter(([c])=>V.verif[c]?.e==="NC");
+ const urg=nc.some(([c])=>V.verif[c].classe==="u")||V.achados.some(a=>a.classe==="u");
+ render(`<div class="card"><h2>Fecho</h2>
+ ${falta.length?`<div class="al e">Verificações por preencher: ${falta.join(", ")}</div>`:`<div class="al i">Verificações completas: ${nc.length} não conformes.</div>`}
+ <div class="al ${urg?"e":"i"}">${urg?"Há medidas urgentes: a instalação fica NOK no Planeamento.":"Sem medidas urgentes."}</div>
+ <h3>Sintomas detetados</h3>${S.length?S.map(s=>`<div class="al ${s.n}">${esc(s.t)}</div>`).join(""):`<div class="muted">Nada fora do normal face à vistoria anterior.</div>`}
+ <h3>Vários</h3>
+ ${texto("Outros factos","outros.factos")}${texto("Outras instalações (PCVE, UPAC…)","outros.outras_inst")}${texto("Modificações e ampliações","outros.modificacoes")}
+ <button class="btn" id="exp">Exportar para o OneDrive</button>
+ <button class="btn sec" id="cla">Copiar resumo para o Claude</button>
+ <p class="muted">A exportação cria um .zip com os dados e as fotografias. Escolhe o OneDrive e guarda na pasta <i>31 - Vistorias</i> da instalação.</p></div>`);
+ $("#exp").onclick=exportar;
+ $("#cla").onclick=async()=>{const t=resumoTexto();try{await navigator.clipboard.writeText(t);toast("Resumo copiado: cola no Claude")}catch(e){prompt("Copia o resumo:",t)}};
+}
+
+// ------------------------------------------------------------ inteligência: sugestões e sintomas
+function sugestoes(){
+ const s={};
+ INST.ggs.forEach(g=>{const v=V.ggs[g.id]||{};if(v.arranque==="nok")s["6.7"]=`Grupo ${g.nome}: arranque NOK.`;
+  const bat=num(v.antes?.bat);if(bat!==null&&batBaixa(bat))s["6.8"]=`Grupo ${g.nome}: bateria a ${fmt(bat)} V.`});
+ V.bt.locais.forEach(l=>{const idn=num(l.idn),id=num(l.id),tc=num(l.tc);
+  if(idn&&id&&id>idn)s["6.17"]=`${l.nome}: o diferencial disparou acima de IΔn (${fmt(id)} > ${fmt(idn)} mA).`;
+  if(tc!==null&&tc>=50)s["6.17"]=`${l.nome}: tensão de contacto de ${fmt(tc)} V.`});
+ return s;
+}
+function batBaixa(b){return b<18?b<12.2:b<24.4}
+function sintomas(){
+ const S=[],A=INST.anterior||{};
+ const subida=(lab,atual,ant)=>{atual=num(atual);ant=num(ant);if(atual!==null&&ant!==null&&ant>0&&atual>2*ant&&atual>1)S.push({n:"w",t:`${lab}: ${fmt(atual)} Ω, mais do dobro da anterior (${fmt(ant)} Ω).`})};
+ INST.pts.forEach(p=>{const v=V.pts[p.id]||{},a=A.pts?.[p.id]||{};
+  subida(`${p.nome}, terra de proteção`,v.t_prot,a.t_prot);subida(`${p.nome}, terra de serviço`,v.t_serv,a.t_serv);subida(`${p.nome}, terra única`,v.t_unica,a.t_unica);
+  const t=num(v.temp_max);if(t!==null&&t>=100)S.push({n:"e",t:`${p.nome}: temperatura máxima de ${fmt(t)} °C.`})});
+ INST.ggs.forEach(g=>{const v=V.ggs[g.id]||{},a=A.ggs?.[g.id]||{},ad=a.depois||{},un=g.unid_comb==="l"?" l":" %";
+  const h0=num(ad.horas),h1=num(v.antes?.horas),c0=num(ad.comb),c1=num(v.antes?.comb),nome=`Grupo ${g.nome}`;
+  if(h0!==null&&h1!==null){const dh=h1-h0;
+   if(dh<0)S.push({n:"e",t:`${nome}: as horas desceram (${fmt(h0)} → ${fmt(h1)} h). Contador trocado ou leitura errada?`});
+   else if(dh===0)S.push({n:"w",t:`${nome}: zero horas desde a vistoria anterior. A manutenção não tem feito ensaios.`});
+   else if(dh>40)S.push({n:"w",t:`${nome}: ${fmt(dh)} h desde a vistoria anterior. Confirmar falhas de rede ou ensaios longos.`});
+   if(c0!==null&&c1!==null){const dc=c0-c1,lim=g.unid_comb==="l"?Math.max(10,c0*0.1):10;
+    if(dc>lim&&dh<5&&v.abast!=="sim")S.push({n:"e",t:`${nome}: combustível desceu ${fmt(dc)}${un} com só ${fmt(dh)} h de funcionamento. Possível fuga ou retirada de combustível.`});
+    if(dc<-2&&v.abast!=="sim")S.push({n:"w",t:`${nome}: combustível subiu ${fmt(-dc)}${un} sem abastecimento registado. Pedir o comprovativo.`})}}
+  const c=num(v.antes?.comb);if(c!==null&&g.unid_comb!=="l"&&c<50)S.push({n:"w",t:`${nome}: combustível a ${fmt(c)} %. Recomendar abastecimento.`});
+  const b=num(v.antes?.bat);if(b!==null&&batBaixa(b))S.push({n:"e",t:`${nome}: bateria a ${fmt(b)} V (baixa).`});
+  if(v.manut==="nok")S.push({n:"w",t:`${nome}: sem evidências de manutenção.`});
+  if(v.manut_data){const m=(new Date(V.data)-new Date(v.manut_data))/864e5;if(m>200)S.push({n:"w",t:`${nome}: última manutenção há ${Math.round(m/30)} meses.`})}
+  subida(`${nome}, terra de proteção`,v.t_prot,a.t_prot);subida(`${nome}, terra de serviço`,v.t_serv,a.t_serv);subida(`${nome}, terra única`,v.t_unica,a.t_unica)});
+ const aloc={};(A.bt?.locais||[]).forEach(l=>aloc[l.nome]=l);
+ V.bt.locais.forEach(l=>{const idn=num(l.idn),id=num(l.id),tc=num(l.tc);
+  if(idn&&id&&id>idn)S.push({n:"e",t:`${l.nome}: diferencial disparou a ${fmt(id)} mA, acima de IΔn (${fmt(idn)} mA).`});
+  if(idn&&id&&id<idn*0.5)S.push({n:"w",t:`${l.nome}: diferencial disparou a ${fmt(id)} mA, abaixo de metade de IΔn. Disparos intempestivos?`});
+  if(tc!==null&&tc>=25)S.push({n:tc>=50?"e":"w",t:`${l.nome}: tensão de contacto de ${fmt(tc)} V.`});
+  subida(`${l.nome}, terra de proteção`,l.rtp,aloc[l.nome]?.rtp)});
+ subida("Utilização, terra de proteção",V.bt.t_prot,A.bt?.t_prot);
+ const kohm=s=>{const m=String(s||"").replace(",",".").match(/([\d.]+)\s*([kM]?)/);if(!m)return null;return parseFloat(m[1])*(m[2]==="M"?1000:m[2]==="k"?1:0.001)};
+ V.monitores.forEach((m,k)=>{const a=kohm((A.monitores||[])[k]?.valor),b=kohm(m.valor);if(a&&b&&b<a*0.7)S.push({n:"w",t:`${m.nome}: ${m.valor}, abaixo da vistoria anterior (${A.monitores[k].valor}).`})});
+ return S;
+}
+function vivos(){
+ const S=sintomas(), el=document.querySelector("[id^=sint-],#sintAll");
+ document.querySelectorAll("[id^=sint-],#sintAll").forEach(e=>e.innerHTML="");
+ const id=TABS[TAB]?.ref;
+ const box=id&&document.getElementById("sint-"+id);
+ if(box){const nome=(INST.pts.find(p=>p.id===id)||INST.ggs.find(g=>g.id===id)||{}).nome||"";
+  box.innerHTML=S.filter(s=>s.t.includes(nome)).map(s=>`<div class="al ${s.n}">${esc(s.t)}</div>`).join("")}
+ V.bt.locais.forEach((l,k)=>{const b=document.getElementById("sint-loc-"+k);if(b)b.innerHTML=S.filter(s=>l.nome&&s.t.startsWith(l.nome+":")).map(s=>`<div class="al ${s.n}">${esc(s.t)}</div>`).join("")});
+ const all=$("#sintAll");if(all&&S.length)all.innerHTML=`<h3>Sintomas (podem dar medidas)</h3>`+S.map(s=>`<div class="al ${s.n}">${esc(s.t)}</div>`).join("");
+}
+function atualizaBadges(){
+ if(!V)return;const bs=document.querySelectorAll("#tabs button .b");
+ TABS.forEach((t,k)=>{let n=0;if(t.id==="dgeg")n=VERIF.filter(([c])=>!V.verif[c]?.e).length;if(t.id==="fotos")n=0;
+  const b=bs[k];if(!b)return;b.textContent=n;b.classList.toggle("hide",!n)});
+}
+
+// ------------------------------------------------------------ fotografias
+function refNome(r){if(!r)return "Geral";if(r==="BT")return "Utilização";if(/^6\.\d+$/.test(r))return r;if(r.startsWith("A"))return "Medida";
+ const x=INST.pts.find(p=>p.id===r)||INST.ggs.find(g=>g.id===r);return x?(x.id.startsWith("GG")?"GG ":"")+x.nome:r}
+let refFoto="";
+function tirarFoto(ref){refFoto=ref;$("#fFoto").click()}
+async function adicionarFotos(lista){
+ const files=[...lista];
+ for(const f of files){const id=uid();const blob=await reduzir(f);await fPut(id,blob);V.fotos.push({id,ref:refFoto,legenda:"",t:new Date().toISOString()})}
+ $("#fFoto").value="";$("#fGal").value="";await vPut(V);toast(files.length>1?`${files.length} fotografias`:"Fotografia guardada");reTab();
+ if(files.length===1)editarFoto(V.fotos.at(-1).id);
+}
+function reduzir(file,max=1600,q=0.82){return new Promise(res=>{const img=new Image();img.onload=()=>{let w=img.naturalWidth,h=img.naturalHeight;const k=Math.min(1,max/Math.max(w,h));w=Math.round(w*k);h=Math.round(h*k);
+ const c=document.createElement("canvas");c.width=w;c.height=h;c.getContext("2d").drawImage(img,0,0,w,h);c.toBlob(b=>res(b||file),"image/jpeg",q);URL.revokeObjectURL(img.src)};
+ img.onerror=()=>res(file);img.src=URL.createObjectURL(file)})}
+async function editarFoto(id){
+ const f=V.fotos.find(x=>x.id===id);if(!f)return;const b=await fGet(id);const d=$("#dlg");
+ $("#dlgIn").innerHTML=`<img id="dImg"><label class="f" style="margin-top:10px"><span>Fotografia ${V.fotos.indexOf(f)+1} · ${esc(refNome(f.ref))}</span><textarea id="dLeg" placeholder="legenda (aparece no relatório)">${esc(f.legenda)}</textarea></label>
+ <div class="seg"><button id="dDel">Retirar</button><button id="dOk" class="on C">OK</button></div>`;
+ $("#dImg").src=URL.createObjectURL(b);d.showModal();$("#dLeg").focus();
+ $("#dOk").onclick=async()=>{f.legenda=$("#dLeg").value.trim();await vPut(V);d.close();reTab()};
+ $("#dDel").onclick=async()=>{if(!confirm("Retirar esta fotografia?"))return;V.fotos=V.fotos.filter(x=>x.id!==id);await fDel(id);await vPut(V);d.close();reTab()};
+}
+
+// ------------------------------------------------------------ exportação (ZIP sem compressão)
+const CRC=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+function crc32(u8){let c=0xFFFFFFFF;for(let i=0;i<u8.length;i++)c=CRC[(c^u8[i])&255]^(c>>>8);return(c^0xFFFFFFFF)>>>0}
+function zip(files){ // files: [{name, data:Uint8Array}]
+ const enc=new TextEncoder(),parts=[],central=[];let off=0;
+ const dt=new Date(),dosT=(dt.getHours()<<11)|(dt.getMinutes()<<5)|(dt.getSeconds()>>1),dosD=((dt.getFullYear()-1980)<<9)|((dt.getMonth()+1)<<5)|dt.getDate();
+ for(const f of files){const nm=enc.encode(f.name),crc=crc32(f.data),sz=f.data.length;
+  const h=new DataView(new ArrayBuffer(30));h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(6,0x0800,true);h.setUint16(8,0,true);
+  h.setUint16(10,dosT,true);h.setUint16(12,dosD,true);h.setUint32(14,crc,true);h.setUint32(18,sz,true);h.setUint32(22,sz,true);h.setUint16(26,nm.length,true);h.setUint16(28,0,true);
+  parts.push(new Uint8Array(h.buffer),nm,f.data);
+  const c=new DataView(new ArrayBuffer(46));c.setUint32(0,0x02014b50,true);c.setUint16(4,20,true);c.setUint16(6,20,true);c.setUint16(8,0x0800,true);c.setUint16(10,0,true);
+  c.setUint16(12,dosT,true);c.setUint16(14,dosD,true);c.setUint32(16,crc,true);c.setUint32(20,sz,true);c.setUint32(24,sz,true);c.setUint16(28,nm.length,true);c.setUint32(42,off,true);
+  central.push(new Uint8Array(c.buffer),nm);off+=30+nm.length+sz}
+ const cs=central.reduce((a,b)=>a+b.length,0);const e=new DataView(new ArrayBuffer(22));e.setUint32(0,0x06054b50,true);e.setUint16(8,files.length,true);e.setUint16(10,files.length,true);
+ e.setUint32(12,cs,true);e.setUint32(16,off,true);
+ return new Blob([...parts,...central,new Uint8Array(e.buffer)],{type:"application/zip"});
+}
+function nomeExport(){const t=V.tipo==="inverno"?"Inverno":V.tipo==="verão"?"Verão":"Extraordinária";const ano=V.data.slice(0,4);
+ return `${V.data} - TREIE - ${V.nome_curto} - Vistoria ${t} ${ano}.zip`.replace(/[\\/:*?"<>|]/g,"-")}
+async function exportar(){
+ const S=sintomas();const out=JSON.parse(JSON.stringify(V));out.sintomas=S;out.exportado=new Date().toISOString();out.app=APP_VERSAO;
+ const files=[];
+ out.fotos=[];
+ for(let k=0;k<V.fotos.length;k++){const f=V.fotos[k];const b=await fGet(f.id);if(!b)continue;const nm=`fotos/${String(k+1).padStart(2,"0")}.jpg`;
+  files.push({name:nm,data:new Uint8Array(await b.arrayBuffer())});out.fotos.push({...f,n:k+1,ficheiro:nm})}
+ files.unshift({name:"vistoria.json",data:new TextEncoder().encode(JSON.stringify(out,null,1))});
+ const blob=zip(files),nome=nomeExport(),file=new File([blob],nome,{type:"application/zip"});
+ V.exportado=out.exportado;await vPut(V);
+ if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:nome});toast("Exportada");return}catch(e){if(e.name==="AbortError")return}}
+ const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=nome;a.click();toast("Transferida para Downloads");
+}
+// abrir uma vistoria exportada (por exemplo, para continuar noutro telemóvel)
+async function importarVistoria(e){
+ const f=e.target.files[0];if(!f)return;
+ try{const u8=new Uint8Array(await f.arrayBuffer()),dv=new DataView(u8.buffer);let p=0;const ent={};const dec=new TextDecoder();
+  while(dv.getUint32(p,true)===0x04034b50){const sz=dv.getUint32(p+18,true),nl=dv.getUint16(p+26,true),xl=dv.getUint16(p+28,true);
+   const nm=dec.decode(u8.subarray(p+30,p+30+nl));const s=p+30+nl+xl;ent[nm]=u8.slice(s,s+sz);p=s+sz}
+  const v=JSON.parse(dec.decode(ent["vistoria.json"]));v.uid=uid();
+  for(const ft of v.fotos){const id=uid();await fPut(id,new Blob([ent[ft.ficheiro]],{type:"image/jpeg"}));ft.id=id;delete ft.ficheiro;delete ft.n}
+  delete v.sintomas;await vPut(v);toast("Vistoria aberta");abrir(v.uid)}
+ catch(err){alert("Não consegui abrir este ficheiro (só abre .zip exportados por esta app).")}
+ e.target.value="";
+}
+function resumoTexto(){
+ const L=[`Vistoria TREIE de ${V.tipo} a ${V.nome_curto}, ${dPT(V.data)}.`];
+ INST.ggs.forEach(g=>{const v=V.ggs[g.id]||{};L.push(`Grupo ${g.nome} (${fmt(g.kva)} kVA): horas ${fmt(v.antes?.horas)}→${fmt(v.depois?.horas)}, combustível ${fmt(v.antes?.comb)}${g.unid_comb==="l"?" l":" %"}, bateria ${fmt(v.antes?.bat)} V, arranque ${v.arranque||"?"}.`)});
+ INST.pts.forEach(p=>{const v=V.pts[p.id]||{};L.push(`${p.nome}: terras ${fmt(v.t_prot)}/${fmt(v.t_serv)}${v.t_unica?" única "+fmt(v.t_unica):""} Ω, temperatura ${fmt(v.temp_max)} °C.`)});
+ const nc=VERIF.filter(([c])=>V.verif[c]?.e==="NC").map(([c,t])=>`${c} ${t}: ${V.verif[c].nota||""}`);
+ if(nc.length)L.push("Não conformidades:\n- "+nc.join("\n- "));
+ const S=sintomas();if(S.length)L.push("Sintomas:\n- "+S.map(s=>s.t).join("\n- "));
+ L.push("Ajuda-me a avaliar estes pontos e a redigir as medidas para o proprietário.");
+ return L.join("\n");
+}
+init();
+</script>
+</body>
+</html>
