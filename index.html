@@ -28,8 +28,8 @@ main{padding:10px 10px 120px;max-width:760px;margin:0 auto}
 .card{background:var(--card);border:1px solid var(--ln);border-radius:12px;padding:12px;margin:0 0 12px}
 .card h2{font-size:16px;margin:0 0 8px;color:var(--pri)}
 .card h3{font-size:14px;margin:14px 0 6px;color:var(--mut);text-transform:uppercase;letter-spacing:.03em}
-label.f{display:block;margin:0 0 10px}
-label.f>span{display:block;font-size:13px;color:var(--mut);margin-bottom:3px}
+.f{display:block;margin:0 0 10px}
+.f>span{display:block;font-size:13px;color:var(--mut);margin-bottom:3px}
 input,select,textarea{width:100%;font:inherit;color:var(--tx);background:var(--bg);border:1px solid var(--ln);border-radius:8px;padding:10px}
 textarea{min-height:76px;resize:vertical}
 .row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
@@ -38,6 +38,7 @@ textarea{min-height:76px;resize:vertical}
 .ant.w{color:var(--warn);font-weight:600}
 .seg{display:flex;gap:6px}
 .seg button{flex:1;border:1px solid var(--ln);background:var(--card);color:var(--tx);border-radius:8px;padding:11px 4px;font-size:15px;font-weight:600}
+.seg button.on{background:var(--pri2);color:var(--pri);border-color:var(--pri)}
 .seg button.on.C,.seg button.on.ok,.seg button.on.sim{background:var(--okb);color:var(--ok);border-color:var(--ok)}
 .seg button.on.NC,.seg button.on.nok,.seg button.on.nao{background:var(--ncb);color:var(--nc);border-color:var(--nc)}
 .seg button.on.NA,.seg button.on.ns{background:var(--nab);color:var(--na);border-color:var(--na)}
@@ -79,6 +80,12 @@ footer.bar button.p{background:var(--pri);color:#fff;border-color:var(--pri)}
 @media (prefers-color-scheme:dark){footer.bar button.p{color:#0f161c}}
 .toast{position:fixed;left:50%;bottom:80px;transform:translateX(-50%);background:#14202b;color:#fff;padding:10px 14px;border-radius:10px;font-size:14px;z-index:9;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90%}
 .toast.on{opacity:.95}
+.nd{border:1px solid var(--ln);background:var(--card);color:var(--mut);border-radius:8px;font-size:12px;padding:3px 8px;float:right}
+.nd.on{background:var(--pri);color:#fff;border-color:var(--pri)}
+.hm{display:flex;gap:6px;align-items:center}.hm input{min-width:0;flex:1}
+details.aj{font-size:13px;color:var(--mut);margin:4px 0 8px}
+.fotos{grid-template-columns:repeat(2,minmax(0,1fr))!important}.fotos figure{min-width:0}.fotos figcaption{overflow-wrap:anywhere}
+.fotos .pv{position:absolute;top:4px;right:4px;background:var(--warnb);color:var(--warn);font-size:11px;border-radius:6px;padding:0 5px}
 .muted{color:var(--mut);font-size:13px}
 .hide{display:none!important}
 dialog{border:0;border-radius:14px;padding:0;width:min(560px,94vw);background:var(--card);color:var(--tx)}
@@ -100,7 +107,7 @@ dialog img{width:100%;border-radius:10px}
 <div class="toast" id="toast"></div>
 <script>
 "use strict";
-const APP_VERSAO = "1.0.0";
+const APP_VERSAO = "1.1.0";
 // ------------------------------------------------------------ verificações do modelo DGEG.DSEE.Mod_Relatorio_v2024
 const VERIF = [
  ["6.1","Nível de óleo nos transformadores e disjuntores AT/MT","pt"],
@@ -151,7 +158,12 @@ const fDel=k=>tx("fotos","readwrite",s=>s.delete(k));
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const num=v=>{if(v===null||v===undefined||v==="")return null;const n=parseFloat(String(v).replace(",","."));return isNaN(n)?null:n};
-const fmt=v=>v===null||v===undefined||v===""?"":String(v).replace(".",",");
+const fmt=v=>v===null||v===undefined||v===""?"":/[a-z]/i.test(String(v))?String(v):String(v).replace(".",",");
+const ND="n.d.";
+// horas: guardadas em decimal; mostradas em horas e minutos ou em decimal, conforme o contador do grupo
+const hmTxt=v=>{const n=num(v);if(n===null)return fmt(v);const t=Math.round(n*60);return `${Math.floor(t/60)} h ${String(t%60).padStart(2,"0")} min`};
+const horasTxt=(v,g)=>v===null||v===undefined||v===""?"":v===ND?ND:g.horas_fmt==="hm"?hmTxt(v):fmt(Math.round(num(v)*100)/100)+" h";
+const tipoTxt=t=>t==="extraordinária"?"Vistoria extraordinária":`Vistoria de ${t}`;
 const hoje=()=>new Date().toISOString().slice(0,10);
 const dPT=iso=>iso?iso.split("-").reverse().join("/"):"";
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
@@ -227,23 +239,24 @@ function novaVistoria(){
   const i=PAC.instalacoes.find(x=>x.id===$("#nInst").value);
   const v={uid:uid(),versao:1,app:APP_VERSAO,inst_id:i.id,nome_curto:i.nome_curto,data:$("#nData").value,tipo:$("#nTipo").value,
    inicio:new Date().toTimeString().slice(0,5),fim:"",acompanhante:"",tecnico:PAC.tecnico||null,inst:JSON.parse(JSON.stringify(i)),
-   pts:{},ggs:{},bt:{regime:i.bt?.regime||"TT",locais:(i.bt?.locais||[]).map(l=>({nome:l.nome,idn:l.idn}))},
+   pts:{},ggs:{},bt:{regime:i.bt?.regime||"TT",locais:(i.bt?.locais||[]).map(l=>({nome:l.nome,ant:l.nome,idn:l.idn}))},
    monitores:(i.anterior?.monitores||[]).map(m=>({nome:m.nome,valor:""})),
-   verif:{},achados:[],fotos:[],outros:{ensaios:"",factos:i.anterior?.outros?.factos||(i.pts.length?FACTOS:""),outras_inst:"",modificacoes:i.anterior?.outros?.modificacoes||MODIF},
+   verif:{},achados:[],fotos:[],medidas_ant:medidasAnt(i),pontos:(i.a_verificar||[]).map(t=>({texto:t,res:"",obs:""})),outros:{ensaios:"",factos:i.anterior?.outros?.factos||(i.pts.length?FACTOS:""),outras_inst:"",modificacoes:i.anterior?.outros?.modificacoes||MODIF},
    criado:new Date().toISOString()};
   (i.na_sugeridos||[]).forEach(c=>v.verif[c]={e:"NA",auto:true});
   await vPut(v);abrir(v.uid)};
 }
 
 // ------------------------------------------------------------ vistoria
+const medidasAnt=i=>(i.anterior?.achados||[]).filter(x=>!/^Não foram detetadas/.test(x.texto)).map(x=>({classe:x.classe,texto:x.texto,res:"",obs:""}));
 async function abrir(u){
- V=await vGet(u);INST=V.inst;
+ V=await vGet(u);INST=V.inst;if(!V.medidas_ant)V.medidas_ant=medidasAnt(INST);
  TABS=[{id:"geral",nome:"Geral"}];
  INST.pts.forEach(p=>TABS.push({id:"pt:"+p.id,nome:p.nome||p.id,ref:p.id}));
  INST.ggs.forEach(g=>TABS.push({id:"gg:"+g.id,nome:"GG "+(g.nome||g.id),ref:g.id}));
  TABS.push({id:"bt",nome:"Utilização BT",ref:"BT"},{id:"dgeg",nome:"Verificações"},{id:"ach",nome:"Medidas"},{id:"fotos",nome:"Fotos"},{id:"fecho",nome:"Fecho"});
  $("#tabs").classList.remove("hide");$("#bar").classList.remove("hide");$("#voltar").classList.remove("hide");
- $("#titulo").textContent=V.nome_curto;$("#subt").textContent=`Vistoria de ${V.tipo} · ${dPT(V.data)}`;
+ $("#titulo").textContent=V.nome_curto;$("#subt").textContent=`${tipoTxt(V.tipo)} · ${dPT(V.data)}`;
  const t=$("#tabs");t.innerHTML=TABS.map((x,k)=>`<button data-k="${k}">${esc(x.nome)}<span class="b hide"></span></button>`).join("");
  t.querySelectorAll("button").forEach(b=>b.onclick=()=>irTab(+b.dataset.k));
  irTab(0);
@@ -268,7 +281,10 @@ function ligar(root){
   el.addEventListener("input",()=>{let v=el.type==="checkbox"?el.checked:el.value;if(el.dataset.n!==undefined)v=num(v);set(V,p,v);guardar();
    if(el.dataset.live!==undefined)vivos()});
  });
- root.querySelectorAll(".seg[data-p]").forEach(()=>{});
+ root.querySelectorAll("[data-nd]").forEach(b=>b.onclick=e=>{e.preventDefault();const p=b.dataset.nd;set(V,p,get(V,p)===ND?null:ND);guardar();reTab()});
+ root.querySelectorAll("[data-hm]").forEach(d=>{const [h,m]=d.querySelectorAll("input");const le=()=>{const a=num(h.value),b=num(m.value);
+   m.style.borderColor=b!==null&&b>59?"var(--nc)":"";set(V,d.dataset.hm,a===null&&b===null?null:(a||0)+(b||0)/60);guardar();vivos()};h.oninput=le;m.oninput=le});
+ root.querySelectorAll("[data-segb]").forEach(d=>d.querySelectorAll("button").forEach(b=>b.onclick=()=>{set(V,d.dataset.segb,b.dataset.v==="1");guardar();reTab()}));
  root.querySelectorAll("[data-seg]").forEach(seg=>{
   const p=seg.dataset.seg;const pinta=()=>seg.querySelectorAll("button").forEach(b=>b.classList.toggle("on",get(V,p)===b.dataset.v));
   pinta();
@@ -276,18 +292,24 @@ function ligar(root){
    if(seg.dataset.re!==undefined)reTab();else vivos()});
  });
 }
-function campo(lab,p,{n=true,un="",ant=null,ph="",live=true}={}){
- return `<label class="f"><span>${lab}${un?` (${un})`:""}</span><input ${n?'inputmode="decimal" data-n':""} data-p="${p}" placeholder="${esc(ph)}" ${live?"data-live":""}>${ant!==null&&ant!==undefined&&ant!==""?`<div class="ant" data-ant="${p}">Anterior: ${fmt(ant)}${un?" "+un:""}</div>`:`<div class="ant" data-ant="${p}"></div>`}</label>`;
+function campo(lab,p,{n=true,un="",ant=null,ph="",live=true,nd=false}={}){
+ const isnd=nd&&get(V,p)===ND;
+ const T=nd?"div":"label";return `<${T} class="f"><span>${lab}${un?` (${un})`:""}${nd?`<button type="button" class="nd ${isnd?"on":""}" data-nd="${p}">não disponível</button>`:""}</span><input ${isnd?"disabled":""} ${n?'inputmode="decimal" data-n':""} data-p="${p}" placeholder="${esc(ph)}" ${live?"data-live":""}>${ant!==null&&ant!==undefined&&ant!==""?`<div class="ant" data-ant="${p}">Anterior: ${fmt(ant)}${un&&ant!==ND?" "+un:""}</div>`:`<div class="ant" data-ant="${p}"></div>`}</${T}>`;
 }
+function campoHoras(lab,p,g,ant,antFmt){
+ if(g.horas_fmt!=="hm"||get(V,p)===ND)return campo(g.horas_fmt==="hm"?lab:lab+" (h)",p,{nd:true,ant:ant!=null&&ant!==""?horasTxt(ant,{horas_fmt:antFmt||g.horas_fmt}):null});
+ const t=num(get(V,p)),m=t===null?null:Math.round(t*60);
+ return `<div class="f"><span>${lab}<button type="button" class="nd" data-nd="${p}">não disponível</button></span><div class="hm" data-hm="${p}"><input inputmode="numeric" aria-label="horas" value="${m===null?"":Math.floor(m/60)}"> h <input inputmode="numeric" aria-label="minutos" value="${m===null?"":m%60}"> min</div><div class="ant">${ant!=null&&ant!==""?"Anterior: "+horasTxt(ant,{horas_fmt:antFmt||g.horas_fmt}):""}</div></div>`}
 function seg(p,ops,re=false){return `<div class="seg" data-seg="${p}" ${re?"data-re":""}>${ops.map(([v,t])=>`<button type="button" class="${v}" data-v="${v}">${t}</button>`).join("")}</div>`}
 function texto(lab,p,ph=""){return `<label class="f"><span>${lab}</span><textarea data-p="${p}" placeholder="${esc(ph)}"></textarea></label>`}
 function fotosDe(ref){const fs=V.fotos.filter(f=>f.ref===ref);if(!fs.length)return "";
- return `<div class="fotos">${fs.map(f=>`<figure data-foto="${f.id}"><img data-img="${f.id}" alt=""><span class="n">${V.fotos.indexOf(f)+1}</span><figcaption>${esc(f.legenda||"sem legenda")}</figcaption></figure>`).join("")}</div>`}
+ return `<div class="fotos">${fs.map(f=>`<figure data-foto="${f.id}"><img data-img="${f.id}" alt=""><span class="n">${numFoto(f)}</span>${f.priv?`<span class="pv">só para mim</span>`:""}<figcaption>${esc(f.legenda||"sem legenda")}</figcaption></figure>`).join("")}</div>`}
 async function carregaImgs(root){for(const im of root.querySelectorAll("[data-img]")){const b=await fGet(im.dataset.img);if(b)im.src=URL.createObjectURL(b)}
  root.querySelectorAll("[data-foto]").forEach(f=>f.onclick=()=>editarFoto(f.dataset.foto))}
 function botFoto(ref,txt="📷 Fotografia"){return `<button type="button" class="btn sm sec" data-tirar="${ref}">${txt}</button>`}
 function render(h){const m=$("#main");m.innerHTML=h;ligar(m);m.querySelectorAll("[data-tirar]").forEach(b=>b.onclick=()=>tirarFoto(b.dataset.tirar));carregaImgs(m);vivos()}
 
+const acOutro=()=>V.ac_outro||(V.acompanhante&&!(INST.acompanhantes||[]).includes(V.acompanhante));
 function rGeral(){
  const a=INST.anterior;
  render(`<div class="card"><h2>${esc(INST.identificacao||INST.nome_curto)}</h2>
@@ -296,59 +318,78 @@ function rGeral(){
  <div class="row"><label class="f"><span>Data</span><input type="date" data-p="data"></label>
  <label class="f"><span>Tipo</span><select data-p="tipo"><option>inverno</option><option>verão</option><option>extraordinária</option></select></label></div>
  <div class="row"><label class="f"><span>Início</span><input type="time" data-p="inicio"></label><label class="f"><span>Fim</span><input type="time" data-p="fim"></label></div>
- <label class="f"><span>Acompanhado por</span><input data-p="acompanhante" placeholder="nome e função"></label>
- ${a?`<div class="al i">Vistoria anterior: ${a.tipo||""} de ${dPT(a.data)}${a.achados?.filter(x=>x.classe!=="u"||!/Não foram detetadas/.test(x.texto)).length?`<br><b>Medidas pendentes da vistoria anterior:</b><br>`+a.achados.filter(x=>!/^Não foram detetadas/.test(x.texto)).map(x=>`• ${esc(CLASSES[x.classe]||"")}: ${esc(x.texto)}`).join("<br>"):""}</div>`:""}
- ${texto("Reparações do relatório anterior","rep_anterior","o que foi (ou não) resolvido desde a vistoria anterior")}
+ <label class="f"><span>Acompanhado por</span><select id="acSel"><option value="">—</option>${(INST.acompanhantes||[]).map(x=>`<option>${esc(x)}</option>`).join("")}<option value="__outro">Outro…</option></select></label>
+ <label class="f ${acOutro()?"":"hide"}" id="acOut"><span>Nome e função</span><input data-p="acompanhante" placeholder="ex.: Ana Silva (manutenção)"></label>
+ ${a?`<div class="al i">Vistoria anterior: ${a.tipo||""} de ${dPT(a.data)}</div>`:""}
+${V.pontos?.length?`<h3>Pontos a verificar nesta vistoria</h3>`+V.pontos.map((x,k)=>`<div class="locc"><div style="margin-bottom:6px">${esc(x.texto)}</div>${seg(`pontos.${k}.res`,[["sim","Conforme"],["nao","Não conforme"],["na","Não verificado"]])}
+  <label class="f" style="margin-top:8px"><span>Observação</span><textarea data-p="pontos.${k}.obs"></textarea></label></div>`).join(""):""}
+ ${V.medidas_ant.length?`<h3>Medidas da vistoria anterior</h3>`+V.medidas_ant.map((x,k)=>`<div class="locc"><div style="margin-bottom:6px"><b>${esc(CLASSES[x.classe]||"")}</b> · ${esc(x.texto)}</div>${seg(`medidas_ant.${k}.res`,[["sim","Resolvido"],["nao","Por resolver"],["na","Não é daqui"]])}
+  <label class="f" style="margin-top:8px"><span>Observação</span><textarea data-p="medidas_ant.${k}.obs"></textarea></label></div>`).join(""):a?`<div class="muted">A vistoria anterior não deixou medidas pendentes.</div>`:""}
+ ${texto("Outras reparações desde a vistoria anterior (relatório)","rep_anterior")}
+ ${texto("Notas só para mim (não vão para o relatório)","nota_priv")}
  </div>`);
+ $("#acSel").value=acOutro()?"__outro":V.acompanhante||"";
+ $("#acSel").onchange=e=>{const o=e.target.value==="__outro";V.ac_outro=o;V.acompanhante=o?"":e.target.value;guardar();reTab()};
 }
 
+function terras(lista,k,x,b,a){return `<h3>Terras</h3>
+ <div class="f"><span>Terra única</span>${segB(`inst.${lista}.${k}.terra_unica`,[["1","Sim"],["0","Não existe"]])}</div>
+ ${x.terra_unica?campo("Terra única",b+".t_unica",{un:"Ω",ant:a.t_unica}):`<div class="row">${campo("Terra de proteção",b+".t_prot",{un:"Ω",ant:a.t_prot})}${campo("Terra de serviço",b+".t_serv",{un:"Ω",ant:a.t_serv})}</div>`}`}
+// escolha sim/não guardada como verdadeiro/falso
+function segB(p,ops){const v=get(V,p)?"1":"0";return `<div class="seg" data-segb="${p}">${ops.map(([o,t])=>`<button type="button" class="${o===v?"on C":""}" data-v="${o}">${t}</button>`).join("")}</div>`}
 function rPT(id){
  const p=INST.pts.find(x=>x.id===id), a=INST.anterior?.pts?.[id]||{}, b=`pts.${id}`;
  if(!V.pts[id])V.pts[id]={};
  render(`<div class="card"><h2>${esc(p.nome)} — ${fmt(p.kva)} kVA ${esc(p.tensao||"")} kV</h2>
- <div class="muted">${esc(p.isolamento||"isolamento ?")} · terra única: ${p.terra_unica?"sim":"não"}</div>
- <h3>Terras</h3>
- ${p.terra_unica?campo("Terra única",b+".t_unica",{un:"Ω",ant:a.t_unica}):""}
- <div class="row">${campo("Terra de proteção",b+".t_prot",{un:"Ω",ant:a.t_prot})}${campo("Terra de serviço",b+".t_serv",{un:"Ω",ant:a.t_serv})}</div>
+ <div class="muted">${esc(p.isolamento||"isolamento ?")}</div>
+ ${terras("pts",INST.pts.indexOf(p),p,b,a)}
  <h3>Medições</h3>
  <div class="row">${campo("Isolamento",b+".isol",{n:false,un:"MΩ",ant:a.isol,ph:"> 0,5"})}${campo("Fator de potência",b+".fp",{ant:a.fp})}</div>
  <div class="row">${campo("Temperatura máxima",b+".temp_max",{un:"°C",ant:a.temp_max})}${campo("Carga máxima",b+".carga",{un:"%"})}</div>
  ${/seco/i.test(p.isolamento||"")?"":campo("Acidez e rigidez do óleo",b+".acidez",{n:false,ph:"ex.: 0,05 mg KOH/g (60 kV)"})}
  <div class="ant" id="sint-${id}"></div>
- ${texto("Observações",b+".obs")}
+ ${texto("Observações para o relatório",b+".obs","o Claude revê o texto")}
+ ${texto("Notas só para mim (não vão para o relatório)",b+".nota_priv")}
  ${botFoto(id)}${fotosDe(id)}</div>`);
 }
 
 function rGG(id){
  const g=INST.ggs.find(x=>x.id===id), a=INST.anterior?.ggs?.[id]||{}, b=`ggs.${id}`, un=g.unid_comb==="l"?"l":"%";
  if(!V.ggs[id])V.ggs[id]={antes:{},depois:{}};
- const ad=a.depois||{}, aa=a.antes||{};
+ const ad=a.depois||{}, aa=a.antes||{}, gi=INST.ggs.indexOf(g);
+ if(!g.horas_fmt)g.horas_fmt="dec";if(!g.unid_comb)g.unid_comb="%";
  render(`<div class="card"><h2>Grupo gerador ${esc(g.nome)} — ${fmt(g.kva)} kVA</h2>
  <div class="muted">${esc(g.tipo||"")} · ${esc(g.construcao||"")} · ${esc(g.combustivel||"")}</div>
+ <div class="row"><div class="f"><span>Contador de horas</span>${seg(`inst.ggs.${gi}.horas_fmt`,[["hm","h e min"],["dec","decimal"]],true)}</div>
+ <div class="f"><span>Combustível em</span>${seg(`inst.ggs.${gi}.unid_comb`,[["l","litros"],["%","%"]],true)}</div></div>
  <h3>Antes do ensaio</h3>
- <div class="row">${campo("Horas de funcionamento",b+".antes.horas",{un:"h",ant:ad.horas??aa.horas})}${campo("Nível de combustível",b+".antes.comb",{un,ant:ad.comb??aa.comb})}</div>
- <div class="row">${campo("Tensão da bateria",b+".antes.bat",{un:"V",ant:ad.bat??aa.bat})}${campo("N.º de arranques",b+".antes.arranques",{ant:ad.arranques??aa.arranques})}</div>
- ${campo("Temperatura do líquido de refrigeração",b+".antes.temp",{un:"°C",ant:aa.temp})}
+ ${campoHoras("Horas de funcionamento",b+".antes.horas",g,ad.horas??aa.horas,a.horas_fmt)}
+ <div class="row">${campo("Nível de combustível",b+".antes.comb",{un,ant:ad.comb??aa.comb,nd:true})}${campo("Tensão da bateria",b+".antes.bat",{un:"V",ant:ad.bat??aa.bat,nd:true})}</div>
+ <div class="row">${campo("N.º de arranques",b+".antes.arranques",{ant:ad.arranques??aa.arranques,nd:true})}${campo("Temperatura do líquido de refrigeração",b+".antes.temp",{un:"°C",ant:aa.temp,nd:true})}</div>
+ <div class="f"><span>A temperatura foi lida</span>${segB(b+".temp_apos_arranque",[["0","Parado"],["1","Logo após o arranque"]])}</div>
  <h3>Ensaio</h3>
- <label class="f"><span>Arranque e funcionamento</span>${seg(b+".arranque",[["ok","OK"],["nok","NOK"]])}</label>
- <label class="f"><span>Ensaio em carga</span>${seg(b+".carga",[["sim","Sim"],["nao","Não"]],true)}</label>
+ <div class="f"><span>Arranque e funcionamento</span>${seg(b+".arranque",[["ok","OK"],["nok","NOK"]])}</div>
+ <div class="f"><span>Ensaio em carga</span>${seg(b+".carga",[["sim","Sim"],["nao","Não"]],true)}</div>
  ${get(V,b+".carga")==="sim"?`<div class="row">${campo("Potência",b+".pot_kw",{un:"kW"})}${campo("Corrente",b+".corrente",{un:"A"})}</div>`:""}
  <h3>Depois do ensaio</h3>
- <div class="row">${campo("Horas de funcionamento",b+".depois.horas",{un:"h"})}${campo("Nível de combustível",b+".depois.comb",{un})}</div>
- <div class="row">${campo("Tensão da bateria",b+".depois.bat",{un:"V"})}${campo("Temperatura",b+".depois.temp",{un:"°C"})}</div>
+ ${campoHoras("Horas de funcionamento",b+".depois.horas",g,null)}
+ <div class="row">${campo("Nível de combustível",b+".depois.comb",{un,nd:true})}${campo("Tensão da bateria",b+".depois.bat",{un:"V",nd:true})}</div>
+ <div class="row">${campo("N.º de arranques",b+".depois.arranques",{nd:true})}${campo("Temperatura no fim do ensaio",b+".depois.temp",{un:"°C",nd:true})}</div>
  <h3>Manutenção e combustível</h3>
- <label class="f"><span>Evidências de manutenção</span>${seg(b+".manut",[["ok","OK"],["nok","NOK"],["ns","Sem info"]])}</label>
+ <div class="f"><span>Evidências de manutenção</span>${seg(b+".manut",[["ok","OK"],["nok","NOK"],["ns","Sem info"]])}</div>
  <div class="row"><label class="f"><span>Última manutenção</span><input type="date" data-p="${b}.manut_data"></label><label class="f"><span>Empresa</span><input data-p="${b}.manut_empresa"></label></div>
- <label class="f"><span>Abastecimento desde a última vistoria</span>${seg(b+".abast",[["sim","Sim"],["nao","Não"],["ns","Não sei"]],true)}</label>
+ <div class="f"><span>Abastecimento desde a última vistoria</span>${seg(b+".abast",[["sim","Sim"],["nao","Não"],["ns","Não sei"]],true)}</div>
  ${get(V,b+".abast")==="sim"?campo("Quantidade abastecida",b+".abast_l",{un:"l"}):""}
- <h3>Terras</h3>
- ${g.terra_unica?campo("Terra única",b+".t_unica",{un:"Ω",ant:a.t_unica}):""}
- <div class="row">${campo("Terra de proteção",b+".t_prot",{un:"Ω",ant:a.t_prot})}${campo("Terra de serviço",b+".t_serv",{un:"Ω",ant:a.t_serv})}</div>
+ ${terras("ggs",gi,g,b,a)}
  <div id="sint-${id}"></div>
- ${texto("Observações",b+".obs")}
+ ${texto("Observações para o relatório",b+".obs","o Claude revê o texto")}
+ ${texto("Notas só para mim (não vão para o relatório)",b+".nota_priv")}
  ${botFoto(id)}${fotosDe(id)}</div>`);
 }
 
+const MOTIVOS=[["O corte perturbava o funcionamento","Não existindo indícios de anomalias e uma vez que o corte de eletricidade perturbaria o normal funcionamento da instalação, não foi realizado o ensaio de atuação da proteção diferencial neste circuito."],
+ ["Sem acesso ao quadro","Não foi realizado o ensaio de atuação da proteção diferencial neste circuito, por não ter sido possível aceder ao quadro elétrico."],
+ ["Outro (escrever)",""]];
 function rBT(){
  const a=INST.anterior?.bt||{}, aloc={};(a.locais||[]).forEach(l=>aloc[l.nome]=l);
  const L=V.bt.locais;
@@ -356,15 +397,22 @@ function rBT(){
  <div class="row"><label class="f"><span>Regime de terras</span><select data-p="bt.regime"><option>TT</option><option>TN-S</option><option>TN-C-S</option><option>IT</option></select></label>
  ${campo("Terra de proteção",'bt.t_prot',{un:"Ω",ant:a.t_prot})}</div>
  <div class="row">${campo("Isolamento",'bt.isol',{n:false,un:"MΩ",ph:"> 0,5"})}${campo("Tensão de ensaio",'bt.isol_v',{un:"V",ph:"500"})}</div>
- ${V.monitores.length?`<h3>Monitores de isolamento</h3>`+V.monitores.map((m,k)=>campo(esc(m.nome),`monitores.${k}.valor`,{n:false,ant:(INST.anterior?.monitores||[])[k]?.valor,ph:"ex.: 67 kΩ"})).join(""):""}
+ ${V.monitores.length?`<h3>Monitores de isolamento</h3>`+V.monitores.map((m,k)=>{const q=/^\s*([\d.,]*)\s*(MΩ|M)?/.exec(m.valor||"")||[],an=(INST.anterior?.monitores||[])[k]?.valor;return `<div class="f"><span>${esc(m.nome)}</span><div class="hm" data-mon="${k}"><input inputmode="decimal" aria-label="valor" value="${esc(q[1]||"")}"><select aria-label="unidade" style="width:auto"><option ${q[2]?"":"selected"}>kΩ</option><option ${q[2]?"selected":""}>MΩ</option></select></div><div class="ant">${an?"Anterior: "+esc(an):""}</div></div>`}).join(""):""}
  <h3>Diferenciais e terras por local</h3>
- <div id="locs">${L.map((l,k)=>{const p=aloc[l.nome]||{};return `<div class="locc"><div class="hd"><input data-p="bt.locais.${k}.nome" placeholder="Local"><button class="x" data-rmloc="${k}">✕</button></div>
-  <div class="row3">${campo("IΔn",`bt.locais.${k}.idn`,{un:"mA",ant:p.idn})}${campo("IΔ",`bt.locais.${k}.id`,{un:"mA",ant:p.id})}${campo("Tc",`bt.locais.${k}.tc`,{un:"V",ant:p.tc})}</div>
-  <div class="row3">${campo("TF-T",`bt.locais.${k}.tft`,{un:"V",ant:p.tft})}${campo("RTP",`bt.locais.${k}.rtp`,{un:"Ω",ant:p.rtp})}${campo("RMD",`bt.locais.${k}.rmd`,{un:"Ω",ant:p.rmd})}</div>
+ <details class="aj"><summary>Terra de proteção ou malha de defeito?</summary><b>Terra de proteção (RTP):</b> só a resistência da terra, vista da tomada. <b>Malha de defeito (RMD):</b> o circuito completo do defeito, com a fase incluída. A malha é sempre igual ou maior do que a terra.</details>
+ <div id="locs">${L.map((l,k)=>{const p=aloc[l.ant||l.nome]||{};return `<div class="locc"><div class="hd"><input data-p="bt.locais.${k}.nome" placeholder="Local"><button class="x" data-rmloc="${k}">✕</button></div>
+  ${campo("Diferencial, calibre IΔn",`bt.locais.${k}.idn`,{un:"mA",ant:p.idn})}
+  <div class="f"><span>Ensaio do diferencial</span>${seg(`bt.locais.${k}.ensaio`,[["sim","Feito"],["nao","Não feito"]],true)}</div>
+  ${l.ensaio==="nao"?`<label class="f"><span>Motivo (vai para o relatório)</span><select data-mot="${k}"><option value="">escolher…</option>${MOTIVOS.map((m,i)=>`<option value="${i}">${esc(m[0])}</option>`).join("")}</select><textarea data-p="bt.locais.${k}.motivo"></textarea></label>`
+  :`<div class="row">${campo("Disparo IΔ",`bt.locais.${k}.id`,{un:"mA",ant:p.id})}${campo("Tensão de contacto Tc",`bt.locais.${k}.tc`,{un:"V",ant:p.tc})}</div>`}
+  <div class="row3">${campo("Tensão fase-terra",`bt.locais.${k}.tft`,{un:"V",ant:p.tft})}${campo("Terra de proteção",`bt.locais.${k}.rtp`,{un:"Ω",ant:p.rtp})}${campo("Malha de defeito",`bt.locais.${k}.rmd`,{un:"Ω",ant:p.rmd})}</div>
   <div id="sint-loc-${k}"></div></div>`}).join("")}</div>
  <button class="btn sec" id="addLoc">+ Local</button>
  ${texto("Outros ensaios e medições","outros.ensaios","ex.: corte de energia para ensaio da iluminação de segurança e do arranque do grupo")}
  ${botFoto("BT")}${fotosDe("BT")}</div>`);
+ document.querySelectorAll("[data-mot]").forEach(x=>x.onchange=()=>{if(x.value==="")return;V.bt.locais[+x.dataset.mot].motivo=MOTIVOS[+x.value][1];guardar();reTab()});
+ document.querySelectorAll("[data-mon]").forEach(d=>{const m=V.monitores[+d.dataset.mon],[i]=d.getElementsByTagName("input"),[u]=d.getElementsByTagName("select");
+  const le=()=>{m.valor=i.value.trim()?`${i.value.trim()} ${u.value}`:"";guardar();vivos()};i.oninput=le;u.onchange=le});
  $("#addLoc").onclick=()=>{V.bt.locais.push({nome:"",idn:null});guardar();reTab()};
  document.querySelectorAll("[data-rmloc]").forEach(b=>b.onclick=()=>{if(!confirm("Retirar este local?"))return;V.bt.locais.splice(+b.dataset.rmloc,1);guardar();irTab(TAB)});
 }
@@ -401,12 +449,18 @@ function rAchados(){
 
 function rFotos(){
  render(`<div class="card"><h2>Fotografias (${V.fotos.length})</h2>
- <div class="muted">Toca numa fotografia para a legenda ou para a retirar. A numeração é a do relatório.</div>
+ <div class="muted">Toca numa fotografia para a legenda ou para a retirar. A numeração é a do relatório. Basta uma palavra-chave: o Claude escreve a legenda final e tu validas.</div>
  ${botFoto("","📷 Câmara")}<button class="btn sm sec" id="gal">🖼 Galeria</button>
- <div class="fotos">${V.fotos.map((f,k)=>`<figure data-foto="${f.id}"><img data-img="${f.id}" alt=""><span class="n">${k+1}</span><figcaption>${esc(refNome(f.ref))} · ${esc(f.legenda||"sem legenda")}</figcaption></figure>`).join("")}</div></div>`);
+ <div class="fotos">${V.fotos.map(f=>`<figure data-foto="${f.id}"><img data-img="${f.id}" alt=""><span class="n">${numFoto(f)}</span>${f.priv?`<span class="pv">só para mim</span>`:""}<figcaption>${esc(refNome(f.ref))} · ${esc(f.legenda||"sem legenda")}</figcaption></figure>`).join("")}</div></div>`);
  $("#gal").onclick=()=>{$("#fGal").dataset.ref="";$("#fGal").click()};
 }
 
+function outrasInst(){const o=V.outros,N={pcve:"postos de carregamento de veículos elétricos",upac:"unidades de produção para autoconsumo"},F=[];
+ const q=v=>["pcve","upac"].filter(k=>o[k]===v).map(k=>N[k]);let x;
+ if((x=q("inex")).length)F.push(`À data da vistoria, a instalação não dispõe de ${x.join(" nem de ")}.`);
+ if((x=q("sim")).length)F.push(`A instalação dispõe de ${x.join(" e de ")}, no âmbito desta vistoria.`);
+ if((x=q("fora")).length)F.push(`A instalação dispõe de ${x.join(" e de ")}, fora do âmbito desta vistoria.`);
+ return F.join(" ")}
 function rFecho(){
  const S=sintomas(), falta=VERIF.filter(([c])=>!V.verif[c]?.e).map(([c])=>c), nc=VERIF.filter(([c])=>V.verif[c]?.e==="NC");
  const urg=nc.some(([c])=>V.verif[c].classe==="u")||V.achados.some(a=>a.classe==="u");
@@ -415,10 +469,12 @@ function rFecho(){
  <div class="al ${urg?"e":"i"}">${urg?"Há medidas urgentes: a instalação fica NOK no Planeamento.":"Sem medidas urgentes."}</div>
  <h3>Sintomas detetados</h3>${S.length?S.map(s=>`<div class="al ${s.n}">${esc(s.t)}</div>`).join(""):`<div class="muted">Nada fora do normal face à vistoria anterior.</div>`}
  <h3>Vários</h3>
- ${texto("Outros factos","outros.factos")}${texto("Outras instalações (PCVE, UPAC…)","outros.outras_inst")}${texto("Modificações e ampliações","outros.modificacoes")}
- <button class="btn" id="exp">Exportar para o OneDrive</button>
+ ${["pcve","upac"].map(k=>`<div class="f"><span>${k==="pcve"?"Carregamento de veículos elétricos (PCVE)":"Produção para autoconsumo (UPAC)"}</span>${seg("outros."+k,[["inex","Não existe"],["sim","Nesta vistoria"],["fora","Fora do âmbito"]],true)}</div>`).join("")}
+ ${outrasInst()?`<div class="al i">${esc(outrasInst())}</div>`:""}
+ ${texto("Outros factos","outros.factos")}${texto("Outras instalações (texto a acrescentar)","outros.outras_inst")}${texto("Modificações e ampliações","outros.modificacoes")}
+ <button class="btn" id="exp">Exportar (.zip)</button>
  <button class="btn sec" id="cla">Copiar resumo para o Claude</button>
- <p class="muted">A exportação cria um .zip com os dados e as fotografias. Escolhe o OneDrive e guarda na pasta <i>31 - Vistorias</i> da instalação.</p></div>`);
+ <p class="muted">O .zip fica nas Transferências do aparelho. Depois, na app do OneDrive, carrega-o para a pasta <i>31 - Vistorias</i> da instalação.</p></div>`);
  $("#exp").onclick=exportar;
  $("#cla").onclick=async()=>{const t=resumoTexto();try{await navigator.clipboard.writeText(t);toast("Resumo copiado: cola no Claude")}catch(e){prompt("Copia o resumo:",t)}};
 }
@@ -436,6 +492,8 @@ function sugestoes(){
 function batBaixa(b){return b<18?b<12.2:b<24.4}
 function sintomas(){
  const S=[],A=INST.anterior||{};
+ const pr=(V.medidas_ant||[]).filter(m=>m.res==="nao");
+ if(pr.length&&pr.length>V.achados.length)S.push({n:"w",t:`${pr.length===1?"Há uma medida anterior":`Há ${pr.length} medidas anteriores`} por resolver. Volta a propor em «Medidas», se ainda se justificar.`});
  const subida=(lab,atual,ant)=>{atual=num(atual);ant=num(ant);if(atual!==null&&ant!==null&&ant>0&&atual>2*ant&&atual>1)S.push({n:"w",t:`${lab}: ${fmt(atual)} Ω, mais do dobro da anterior (${fmt(ant)} Ω).`})};
  INST.pts.forEach(p=>{const v=V.pts[p.id]||{},a=A.pts?.[p.id]||{};
   subida(`${p.nome}, terra de proteção`,v.t_prot,a.t_prot);subida(`${p.nome}, terra de serviço`,v.t_serv,a.t_serv);subida(`${p.nome}, terra única`,v.t_unica,a.t_unica);
@@ -443,13 +501,14 @@ function sintomas(){
  INST.ggs.forEach(g=>{const v=V.ggs[g.id]||{},a=A.ggs?.[g.id]||{},ad=a.depois||{},un=g.unid_comb==="l"?" l":" %";
   const h0=num(ad.horas),h1=num(v.antes?.horas),c0=num(ad.comb),c1=num(v.antes?.comb),nome=`Grupo ${g.nome}`;
   if(h0!==null&&h1!==null){const dh=h1-h0;
-   if(dh<0)S.push({n:"e",t:`${nome}: as horas desceram (${fmt(h0)} → ${fmt(h1)} h). Contador trocado ou leitura errada?`});
+   if(dh<0)S.push({n:"e",t:`${nome}: as horas desceram (${horasTxt(h0,g)} → ${horasTxt(h1,g)}). Contador trocado ou leitura errada?`});
    else if(dh===0)S.push({n:"w",t:`${nome}: zero horas desde a vistoria anterior. A manutenção não tem feito ensaios.`});
-   else if(dh>40)S.push({n:"w",t:`${nome}: ${fmt(dh)} h desde a vistoria anterior. Confirmar falhas de rede ou ensaios longos.`});
+   else if(dh>40)S.push({n:"w",t:`${nome}: ${horasTxt(dh,g)} desde a vistoria anterior. Confirmar falhas de rede ou ensaios longos.`});
    if(c0!==null&&c1!==null){const dc=c0-c1,lim=g.unid_comb==="l"?Math.max(10,c0*0.1):10;
-    if(dc>lim&&dh<5&&v.abast!=="sim")S.push({n:"e",t:`${nome}: combustível desceu ${fmt(dc)}${un} com só ${fmt(dh)} h de funcionamento. Possível fuga ou retirada de combustível.`});
+    if(dc>lim&&dh<5&&v.abast!=="sim")S.push({n:"e",t:`${nome}: combustível desceu ${fmt(dc)}${un} com só ${horasTxt(dh,g)} de funcionamento. Possível fuga ou retirada de combustível.`});
     if(dc<-2&&v.abast!=="sim")S.push({n:"w",t:`${nome}: combustível subiu ${fmt(-dc)}${un} sem abastecimento registado. Pedir o comprovativo.`})}}
-  const c=num(v.antes?.comb);if(c!==null&&g.unid_comb!=="l"&&c<50)S.push({n:"w",t:`${nome}: combustível a ${fmt(c)} %. Recomendar abastecimento.`});
+  const c=num(v.antes?.comb);if(c!==null&&g.unid_comb!=="l"&&c>100)S.push({n:"w",t:`${nome}: combustível a ${fmt(c)} %. Não serão litros?`});
+  if(c!==null&&g.unid_comb!=="l"&&c<50)S.push({n:"w",t:`${nome}: combustível a ${fmt(c)} %. Recomendar abastecimento.`});
   const b=num(v.antes?.bat);if(b!==null&&batBaixa(b))S.push({n:"e",t:`${nome}: bateria a ${fmt(b)} V (baixa).`});
   if(v.manut==="nok")S.push({n:"w",t:`${nome}: sem evidências de manutenção.`});
   if(v.manut_data){const m=(new Date(V.data)-new Date(v.manut_data))/864e5;if(m>200)S.push({n:"w",t:`${nome}: última manutenção há ${Math.round(m/30)} meses.`})}
@@ -459,7 +518,8 @@ function sintomas(){
   if(idn&&id&&id>idn)S.push({n:"e",t:`${l.nome}: diferencial disparou a ${fmt(id)} mA, acima de IΔn (${fmt(idn)} mA).`});
   if(idn&&id&&id<idn*0.5)S.push({n:"w",t:`${l.nome}: diferencial disparou a ${fmt(id)} mA, abaixo de metade de IΔn. Disparos intempestivos?`});
   if(tc!==null&&tc>=25)S.push({n:tc>=50?"e":"w",t:`${l.nome}: tensão de contacto de ${fmt(tc)} V.`});
-  subida(`${l.nome}, terra de proteção`,l.rtp,aloc[l.nome]?.rtp)});
+  subida(`${l.nome}, terra de proteção`,l.rtp,aloc[l.ant||l.nome]?.rtp);
+  const rt=num(l.rtp),rm=num(l.rmd);if(rt!==null&&rm!==null&&rm<rt)S.push({n:"w",t:`${l.nome}: malha de defeito (${fmt(rm)} Ω) menor do que a terra de proteção (${fmt(rt)} Ω). Valores trocados?`})});
  subida("Utilização, terra de proteção",V.bt.t_prot,A.bt?.t_prot);
  const kohm=s=>{const m=String(s||"").replace(",",".").match(/([\d.]+)\s*([kM]?)/);if(!m)return null;return parseFloat(m[1])*(m[2]==="M"?1000:m[2]==="k"?1:0.001)};
  V.monitores.forEach((m,k)=>{const a=kohm((A.monitores||[])[k]?.valor),b=kohm(m.valor);if(a&&b&&b<a*0.7)S.push({n:"w",t:`${m.nome}: ${m.valor}, abaixo da vistoria anterior (${A.monitores[k].valor}).`})});
@@ -484,6 +544,9 @@ function atualizaBadges(){
 // ------------------------------------------------------------ fotografias
 function refNome(r){if(!r)return "Geral";if(r==="BT")return "Utilização";if(/^6\.\d+$/.test(r))return r;if(r.startsWith("A"))return "Medida";
  const x=INST.pts.find(p=>p.id===r)||INST.ggs.find(g=>g.id===r);return x?(x.id.startsWith("GG")?"GG ":"")+x.nome:r}
+// as fotografias do relatório numeram-se primeiro; as «só para mim» ficam no fim
+const ordemFotos=()=>[...V.fotos.filter(f=>!f.priv),...V.fotos.filter(f=>f.priv)];
+const numFoto=f=>f.priv?"–":ordemFotos().indexOf(f)+1;
 let refFoto="";
 function tirarFoto(ref){refFoto=ref;$("#fFoto").click()}
 async function adicionarFotos(lista){
@@ -497,9 +560,11 @@ function reduzir(file,max=1600,q=0.82){return new Promise(res=>{const img=new Im
  img.onerror=()=>res(file);img.src=URL.createObjectURL(file)})}
 async function editarFoto(id){
  const f=V.fotos.find(x=>x.id===id);if(!f)return;const b=await fGet(id);const d=$("#dlg");
- $("#dlgIn").innerHTML=`<img id="dImg"><label class="f" style="margin-top:10px"><span>Fotografia ${V.fotos.indexOf(f)+1} · ${esc(refNome(f.ref))}</span><textarea id="dLeg" placeholder="legenda (aparece no relatório)">${esc(f.legenda)}</textarea></label>
+ $("#dlgIn").innerHTML=`<img id="dImg"><label class="f" style="margin-top:10px"><span>Fotografia · ${esc(refNome(f.ref))}</span><textarea id="dLeg" placeholder="palavra-chave ou legenda">${esc(f.legenda)}</textarea></label>
+ <div class="seg" id="dDest" style="margin-bottom:8px"><button type="button" data-v="0">Relatório</button><button type="button" data-v="1">Só para mim</button></div>
  <div class="seg"><button id="dDel">Retirar</button><button id="dOk" class="on C">OK</button></div>`;
- $("#dImg").src=URL.createObjectURL(b);d.showModal();$("#dLeg").focus();
+ $("#dImg").src=URL.createObjectURL(b);const pd=()=>d.querySelectorAll("#dDest button").forEach(x=>x.className=(x.dataset.v==="1")===!!f.priv?"on C":"");pd();d.querySelectorAll("#dDest button").forEach(x=>x.onclick=()=>{f.priv=x.dataset.v==="1";pd()});
+ d.showModal();$("#dLeg").focus();
  $("#dOk").onclick=async()=>{f.legenda=$("#dLeg").value.trim();await vPut(V);d.close();reTab()};
  $("#dDel").onclick=async()=>{if(!confirm("Retirar esta fotografia?"))return;V.fotos=V.fotos.filter(x=>x.id!==id);await fDel(id);await vPut(V);d.close();reTab()};
 }
@@ -521,19 +586,21 @@ function zip(files){ // files: [{name, data:Uint8Array}]
  e.setUint32(12,cs,true);e.setUint32(16,off,true);
  return new Blob([...parts,...central,new Uint8Array(e.buffer)],{type:"application/zip"});
 }
-function nomeExport(){const t=V.tipo==="inverno"?"Inverno":V.tipo==="verão"?"Verão":"Extraordinária";const ano=V.data.slice(0,4);
+function nomeExport(){const t=V.tipo==="inverno"?"Inverno":V.tipo==="verão"?"Verão":"Extraordinária";const ano=+V.data.slice(0,4)+(V.tipo==="inverno"&&+V.data.slice(5,7)>=11?1:0);
  return `${V.data} - TREIE - ${V.nome_curto} - Vistoria ${t} ${ano}.zip`.replace(/[\\/:*?"<>|]/g,"-")}
 async function exportar(){
  const S=sintomas();const out=JSON.parse(JSON.stringify(V));out.sintomas=S;out.exportado=new Date().toISOString();out.app=APP_VERSAO;
  const files=[];
  out.fotos=[];
- for(let k=0;k<V.fotos.length;k++){const f=V.fotos[k];const b=await fGet(f.id);if(!b)continue;const nm=`fotos/${String(k+1).padStart(2,"0")}.jpg`;
+ out.outros.outras_txt=[outrasInst(),V.outros.outras_inst].filter(Boolean).join(" ");
+ const FT=ordemFotos();
+ for(let k=0;k<FT.length;k++){const f=FT[k];const b=await fGet(f.id);if(!b)continue;const nm=`fotos/${String(k+1).padStart(2,"0")}.jpg`;
   files.push({name:nm,data:new Uint8Array(await b.arrayBuffer())});out.fotos.push({...f,n:k+1,ficheiro:nm})}
  files.unshift({name:"vistoria.json",data:new TextEncoder().encode(JSON.stringify(out,null,1))});
  const blob=zip(files),nome=nomeExport(),file=new File([blob],nome,{type:"application/zip"});
  V.exportado=out.exportado;await vPut(V);
  if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:nome});toast("Exportada");return}catch(e){if(e.name==="AbortError")return}}
- const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=nome;a.click();toast("Transferida para Downloads");
+ const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=nome;a.click();toast("Guardada nas Transferências");
 }
 // abrir uma vistoria exportada (por exemplo, para continuar noutro telemóvel)
 async function importarVistoria(e){
@@ -548,8 +615,8 @@ async function importarVistoria(e){
  e.target.value="";
 }
 function resumoTexto(){
- const L=[`Vistoria TREIE de ${V.tipo} a ${V.nome_curto}, ${dPT(V.data)}.`];
- INST.ggs.forEach(g=>{const v=V.ggs[g.id]||{};L.push(`Grupo ${g.nome} (${fmt(g.kva)} kVA): horas ${fmt(v.antes?.horas)}→${fmt(v.depois?.horas)}, combustível ${fmt(v.antes?.comb)}${g.unid_comb==="l"?" l":" %"}, bateria ${fmt(v.antes?.bat)} V, arranque ${v.arranque||"?"}.`)});
+ const L=[`${tipoTxt(V.tipo)} (TREIE) a ${V.nome_curto}, ${dPT(V.data)}.`];
+ INST.ggs.forEach(g=>{const v=V.ggs[g.id]||{};L.push(`Grupo ${g.nome} (${fmt(g.kva)} kVA): horas ${horasTxt(v.antes?.horas,g)}→${horasTxt(v.depois?.horas,g)}, combustível ${fmt(v.antes?.comb)}${g.unid_comb==="l"?" l":" %"}, bateria ${fmt(v.antes?.bat)} V, arranque ${v.arranque||"?"}.`)});
  INST.pts.forEach(p=>{const v=V.pts[p.id]||{};L.push(`${p.nome}: terras ${fmt(v.t_prot)}/${fmt(v.t_serv)}${v.t_unica?" única "+fmt(v.t_unica):""} Ω, temperatura ${fmt(v.temp_max)} °C.`)});
  const nc=VERIF.filter(([c])=>V.verif[c]?.e==="NC").map(([c,t])=>`${c} ${t}: ${V.verif[c].nota||""}`);
  if(nc.length)L.push("Não conformidades:\n- "+nc.join("\n- "));
