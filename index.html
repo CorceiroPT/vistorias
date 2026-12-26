@@ -107,7 +107,8 @@ dialog img{width:100%;border-radius:10px}
 <div class="toast" id="toast"></div>
 <script>
 "use strict";
-const APP_VERSAO = "1.1.0";
+const APP_VERSAO = "1.2.0";
+const ISOL_DEF = "> 0,5"; // isolamento por defeito (MΩ), em todas as instalações
 // ------------------------------------------------------------ verificações do modelo DGEG.DSEE.Mod_Relatorio_v2024
 const VERIF = [
  ["6.1","Nível de óleo nos transformadores e disjuntores AT/MT","pt"],
@@ -244,6 +245,10 @@ function novaVistoria(){
    verif:{},achados:[],fotos:[],medidas_ant:medidasAnt(i),pontos:(i.a_verificar||[]).map(t=>({texto:t,res:"",obs:""})),outros:{ensaios:"",factos:i.anterior?.outros?.factos||(i.pts.length?FACTOS:""),outras_inst:"",modificacoes:i.anterior?.outros?.modificacoes||MODIF},
    criado:new Date().toISOString()};
   (i.na_sugeridos||[]).forEach(c=>v.verif[c]={e:"NA",auto:true});
+  // valores por defeito: podem ser alterados durante a vistoria
+  i.pts.forEach(p=>v.pts[p.id]={isol:ISOL_DEF});v.bt.isol=ISOL_DEF;v.outros.ensaios="Nada a registar.";
+  i.ggs.forEach(g=>{const a=i.anterior?.ggs?.[g.id]||{};v.ggs[g.id]={antes:{},depois:{}};
+   if((a.depois?.arranques??a.antes?.arranques)===ND){v.ggs[g.id].antes.arranques=ND;v.ggs[g.id].depois.arranques=ND}});
   await vPut(v);abrir(v.uid)};
 }
 
@@ -289,6 +294,7 @@ function ligar(root){
   const p=seg.dataset.seg;const pinta=()=>seg.querySelectorAll("button").forEach(b=>b.classList.toggle("on",get(V,p)===b.dataset.v));
   pinta();
   seg.querySelectorAll("button").forEach(b=>b.onclick=()=>{set(V,p,get(V,p)===b.dataset.v?"":b.dataset.v);pinta();guardar();
+   const ma=/^medidas_ant\.(\d+)\.res$/.exec(p);if(ma)repoeMedida(+ma[1]);
    if(seg.dataset.re!==undefined)reTab();else vivos()});
  });
 }
@@ -309,6 +315,11 @@ async function carregaImgs(root){for(const im of root.querySelectorAll("[data-im
 function botFoto(ref,txt="📷 Fotografia"){return `<button type="button" class="btn sm sec" data-tirar="${ref}">${txt}</button>`}
 function render(h){const m=$("#main");m.innerHTML=h;ligar(m);m.querySelectorAll("[data-tirar]").forEach(b=>b.onclick=()=>tirarFoto(b.dataset.tirar));carregaImgs(m);vivos()}
 
+// «Por resolver» copia a medida anterior para as novas; se a escolha mudar, a cópia sai (exceto se já foi editada)
+function repoeMedida(k){const m=V.medidas_ant[k],j=V.achados.findIndex(x=>x.ant===k);
+ if(m.res==="nao"){if(j<0){V.achados.push({id:uid(),classe:m.classe,texto:m.texto,ant:k});toast("Medida copiada para «Medidas»")}}
+ else if(j>=0&&V.achados[j].texto===m.texto&&!V.fotos.some(f=>f.ref==="A"+V.achados[j].id))V.achados.splice(j,1);
+ guardar()}
 const acOutro=()=>V.ac_outro||(V.acompanhante&&!(INST.acompanhantes||[]).includes(V.acompanhante));
 function rGeral(){
  const a=INST.anterior;
@@ -462,7 +473,7 @@ function outrasInst(){const o=V.outros,N={pcve:"postos de carregamento de veícu
  if((x=q("fora")).length)F.push(`A instalação dispõe de ${x.join(" e de ")}, fora do âmbito desta vistoria.`);
  return F.join(" ")}
 function rFecho(){
- const S=sintomas(), falta=VERIF.filter(([c])=>!V.verif[c]?.e).map(([c])=>c), nc=VERIF.filter(([c])=>V.verif[c]?.e==="NC");
+ const S=[...sintomas(),...avisos()], Z=vazios(), falta=VERIF.filter(([c])=>!V.verif[c]?.e).map(([c])=>c), nc=VERIF.filter(([c])=>V.verif[c]?.e==="NC");
  const urg=nc.some(([c])=>V.verif[c].classe==="u")||V.achados.some(a=>a.classe==="u");
  render(`<div class="card"><h2>Fecho</h2>
  ${falta.length?`<div class="al e">Verificações por preencher: ${falta.join(", ")}</div>`:`<div class="al i">Verificações completas: ${nc.length} não conformes.</div>`}
@@ -472,6 +483,7 @@ function rFecho(){
  ${["pcve","upac"].map(k=>`<div class="f"><span>${k==="pcve"?"Carregamento de veículos elétricos (PCVE)":"Produção para autoconsumo (UPAC)"}</span>${seg("outros."+k,[["inex","Não existe"],["sim","Nesta vistoria"],["fora","Fora do âmbito"]],true)}</div>`).join("")}
  ${outrasInst()?`<div class="al i">${esc(outrasInst())}</div>`:""}
  ${texto("Outros factos","outros.factos")}${texto("Outras instalações (texto a acrescentar)","outros.outras_inst")}${texto("Modificações e ampliações","outros.modificacoes")}
+ <div id="vaz">${Z.length?`<div class="al w"><b>Campos vazios</b> (podes exportar na mesma)<br>${Z.map(esc).join("<br>")}</div>`:`<div class="al i">Sem campos vazios.</div>`}</div>
  <button class="btn" id="exp">Exportar (.zip)</button>
  <button class="btn sec" id="cla">Copiar resumo para o Claude</button>
  <p class="muted">O .zip fica nas Transferências do aparelho. Depois, na app do OneDrive, carrega-o para a pasta <i>31 - Vistorias</i> da instalação.</p></div>`);
@@ -492,8 +504,6 @@ function sugestoes(){
 function batBaixa(b){return b<18?b<12.2:b<24.4}
 function sintomas(){
  const S=[],A=INST.anterior||{};
- const pr=(V.medidas_ant||[]).filter(m=>m.res==="nao");
- if(pr.length&&pr.length>V.achados.length)S.push({n:"w",t:`${pr.length===1?"Há uma medida anterior":`Há ${pr.length} medidas anteriores`} por resolver. Volta a propor em «Medidas», se ainda se justificar.`});
  const subida=(lab,atual,ant)=>{atual=num(atual);ant=num(ant);if(atual!==null&&ant!==null&&ant>0&&atual>2*ant&&atual>1)S.push({n:"w",t:`${lab}: ${fmt(atual)} Ω, mais do dobro da anterior (${fmt(ant)} Ω).`})};
  INST.pts.forEach(p=>{const v=V.pts[p.id]||{},a=A.pts?.[p.id]||{};
   subida(`${p.nome}, terra de proteção`,v.t_prot,a.t_prot);subida(`${p.nome}, terra de serviço`,v.t_serv,a.t_serv);subida(`${p.nome}, terra única`,v.t_unica,a.t_unica);
@@ -525,8 +535,27 @@ function sintomas(){
  V.monitores.forEach((m,k)=>{const a=kohm((A.monitores||[])[k]?.valor),b=kohm(m.valor);if(a&&b&&b<a*0.7)S.push({n:"w",t:`${m.nome}: ${m.valor}, abaixo da vistoria anterior (${A.monitores[k].valor}).`})});
  return S;
 }
+// avisos só para o ecrã: não vão para o relatório
+function avisos(){const S=[];
+ INST.ggs.forEach(g=>{const v=V.ggs[g.id]||{},a=num(v.antes?.temp),d=num(v.depois?.temp);
+  if(a!==null&&d!==null&&d<a)S.push({n:"w",t:`Grupo ${g.nome}: a temperatura desceu durante o ensaio (${fmt(a)} → ${fmt(d)} °C). Confirmar as leituras.`})});
+ if(!V.fotos.length)S.push({n:"w",t:"A vistoria não tem fotografias."});
+ return S}
+// campos por preencher (o fator de potência e a carga máxima do transformador ficam de fora: saem com «–»)
+function vazios(){const L=[],z=v=>v===null||v===undefined||v==="",ver=(sitio,pares)=>{const f=pares.filter(([,v])=>z(v)).map(([n])=>n);if(f.length)L.push(`${sitio}: ${f.join(", ")}`)};
+ const terra=(x,v)=>x.terra_unica?[["terra única",v.t_unica]]:[["terra de proteção",v.t_prot],["terra de serviço",v.t_serv]];
+ ver("Geral",[["hora do fim",V.fim],["acompanhante",V.acompanhante]]);
+ const ma=(V.medidas_ant||[]).filter(m=>z(m.res)).length;if(ma)L.push(`Geral: ${ma} ${ma===1?"medida anterior":"medidas anteriores"} sem resposta`);
+ INST.pts.forEach(p=>{const v=V.pts[p.id]||{};ver(p.nome,[...terra(p,v),["isolamento",v.isol],["temperatura máxima",v.temp_max]])});
+ INST.ggs.forEach(g=>{const v=V.ggs[g.id]||{},N=[["horas","horas"],["combustível","comb"],["bateria","bat"],["temperatura","temp"],["arranques","arranques"]];
+  ver(`Grupo ${g.nome}, antes`,N.map(([n,k])=>[n,v.antes?.[k]]));ver(`Grupo ${g.nome}, depois`,N.map(([n,k])=>[n,v.depois?.[k]]));
+  ver(`Grupo ${g.nome}`,[...terra(g,v),["arranque",v.arranque],["ensaio em carga",v.carga],["manutenção",v.manut],["abastecimento",v.abast]])});
+ ver("Utilização",[["terra de proteção",V.bt.t_prot],["isolamento",V.bt.isol],["outros ensaios",V.outros.ensaios],...V.monitores.map(m=>[m.nome,m.valor])]);
+ V.bt.locais.forEach((l,k)=>ver(l.nome||`Local ${k+1}`,[["nome",l.nome],["calibre",l.idn],...(l.ensaio==="nao"?[["motivo",l.motivo]]:[["disparo",l.id],["tensão de contacto",l.tc]]),["tensão fase-terra",l.tft],["terra",l.rtp],["malha",l.rmd]]));
+ ver("Fecho",[["PCVE",V.outros.pcve],["UPAC",V.outros.upac]]);
+ return L}
 function vivos(){
- const S=sintomas(), el=document.querySelector("[id^=sint-],#sintAll");
+ const S=[...sintomas(),...avisos()], el=document.querySelector("[id^=sint-],#sintAll");
  document.querySelectorAll("[id^=sint-],#sintAll").forEach(e=>e.innerHTML="");
  const id=TABS[TAB]?.ref;
  const box=id&&document.getElementById("sint-"+id);

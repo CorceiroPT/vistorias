@@ -1,5 +1,5 @@
 // Vistorias TREIE — funciona sem rede (guarda a app em cache; os dados ficam no IndexedDB do telemóvel)
-const CACHE = "treie-vistorias-v1.1.0";
+const CACHE = "treie-vistorias-v1.2.0";
 const FILES = ["./", "index.html", "manifest.webmanifest", "icon.svg", "icon-192.png", "icon-512.png"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES))); self.skipWaiting(); });
 self.addEventListener("activate", e => {
